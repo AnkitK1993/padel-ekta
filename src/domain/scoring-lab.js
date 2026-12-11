@@ -12,6 +12,13 @@
 //
 // Pure: no DOM, no app state.
 
+export const POINT_DIFF_GAP_CAP = 30;
+export const POINT_DIFF_MAX_BONUS = 0.2;
+export function pointDiffMultiplier(gap) {
+  const fraction = Math.max(0, Math.min(1, gap / POINT_DIFF_GAP_CAP));
+  return 1 + fraction * POINT_DIFF_MAX_BONUS;
+}
+
 export const LAB_EP_DEFAULTS = {
   winBase: 100, // a neutral win
   // "opp": win = winBase × (1 + oppW × (0.5 − p)) — the live formula
@@ -32,6 +39,7 @@ export const LAB_EP_DEFAULTS = {
   shrinkage: 10, // phantom zero-point games in the score (and the split's rating)
   rankShrinkage: null, // score-only override (null = same as shrinkage)
   scale: 2, // the headline number is scale × points ÷ (games + shrinkage)
+  pointDiffBonus: false,
   splitMax: 0.12, // teammate re-split toward the lower-rated partner, max share
   splitGapScale: 20,
   // "window": who's favoured is learned only from the matches being scored;
@@ -132,13 +140,26 @@ export function labEPDeltas(matches, career = null, params = {}) {
     const aWon = m.scoreA > m.scoreB;
 
     if (scoring.has(m)) {
+      const currentTeamAss = (team) =>
+        team.reduce((sum, p) => sum + P.scale * rating(p), 0) / team.length;
+      const teamAssA = currentTeamAss(teamA);
+      const teamAssB = currentTeamAss(teamB);
+      const pointDiffGap = Math.abs(teamAssA - teamAssB);
+      const pointDiffA =
+        P.pointDiffBonus && aWon && teamAssA < teamAssB
+          ? pointDiffMultiplier(pointDiffGap)
+          : 1;
+      const pointDiffB =
+        P.pointDiffBonus && !aWon && teamAssB < teamAssA
+          ? pointDiffMultiplier(pointDiffGap)
+          : 1;
       const winScore = Math.max(m.scoreA, m.scoreB, 1);
       const normMargin = Math.min(1, Math.abs(m.scoreA - m.scoreB) / winScore);
       const shutout = Math.min(m.scoreA, m.scoreB) === 0 ? P.shutout : 1;
       const winQ = (1 - P.marginW / 2 + P.marginW * normMargin) * shutout;
       const lossQ = (1 + P.marginW / 2 - P.marginW * normMargin) / shutout;
       const breakdown = {};
-      const award = (p, teamP, won) => {
+      const award = (p, teamP, won, pointDiffFactor) => {
         const games = careerGames[p];
         const mat = P.maturity > 0 ? Math.min(1, games / P.maturity) : 1;
         const vet = games >= P.maturity;
@@ -163,12 +184,26 @@ export function labEPDeltas(matches, career = null, params = {}) {
         // the match overlay can explain a lab-scored newcomer match too.
         const oppF = won ? (P.winMode === "classic" ? 0.5 + (1 - teamP) : 1 + P.oppW * (0.5 - teamP)) : null;
         const qualityF = won ? winQ : vet ? 2 - lossQ : lossQ;
-        breakdown[p] = { won, careerGames: games, vet, teamP, oppF, qualityF, raw, shift: 0 };
+        const baseRaw = raw;
+        if (won) raw = Math.round(raw * pointDiffFactor);
+        breakdown[p] = {
+          won,
+          careerGames: games,
+          vet,
+          teamP,
+          oppF,
+          qualityF,
+          raw,
+          shift: 0,
+          pointDiffGap,
+          pointDiffFactor: won ? pointDiffFactor : 1,
+          pointDiffBonus: raw - baseRaw,
+        };
         return raw;
       };
       const playerDeltas = {};
-      teamA.forEach((p) => (playerDeltas[p] = award(p, expA, aWon)));
-      teamB.forEach((p) => (playerDeltas[p] = award(p, 1 - expA, !aWon)));
+      teamA.forEach((p) => (playerDeltas[p] = award(p, expA, aWon, pointDiffA)));
+      teamB.forEach((p) => (playerDeltas[p] = award(p, 1 - expA, !aWon, pointDiffB)));
 
       if (P.splitMax > 0)
         [teamA, teamB].forEach((team) => {
@@ -589,14 +624,14 @@ export function labAddGrace(deltas, player, pts) {
 // (labEPDeltas also supports other variants — veteran loss, maturity ramp,
 // all-history strength, ASS-based odds, the 2 Oct / first versions — through
 // its parameters; the tests exercise them.)
-export const LAB_OPTIONS = [
+const ALL_LAB_OPTIONS = [
   {
     id: "live",
     label: "ASS (live)",
     kind: "ep",
     params: {},
-    sliders: ["assSplit", "assMaturity", "assEarly", "assEarlyGames", "assEarlyPrev"],
-    desc: "Exactly what the Summary tab shows today (with the sliders at their defaults — move them to see the board with a different partner split, newcomer line or the early-season fix; ▲▼ then compare against the real board). Early-season fix (off by default): the hidden rating that decides who's favoured starts everyone level each season, so the first days are judged near 50–50 — when on, a player's ASS over their last games before the season (default 25) decides their strength and their partner split until they've played the chosen number of games this season (default 10). A win pays about 100: up to 20% more for beating a stronger side, less for a weaker one, and more for a bigger margin (a shutout earns a little extra). Until a player's 50th career game a loss still pays a small credit; after that a loss costs up to 25 — more when their team was the favourite. Who was favoured is judged only on the matches in this view. Partners' points are nudged (up to 12%) toward the lower-rated partner. Score = 2 × points ÷ (games + 10), so a handful of games can't top the board.",
+    sliders: ["assSplit", "assMaturity", "assEarly", "assEarlyGames", "assEarlyPrev", "assPointDiff"],
+    desc: "Exactly what the Summary tab shows today (with the sliders at their defaults — move them to see the board with a different partner split, newcomer line or the early-season fix; ▲▼ then compare against the real board). Early-season fix (off by default): the hidden rating that decides who's favoured starts everyone level each season, so the first days are judged near 50–50 — when on, a player's ASS over their last games before the season (default 25) decides their strength and their partner split until they've played the chosen number of games this season (default 10). A win pays about 100: up to 20% more for beating a stronger side, less for a weaker one, and more for a bigger margin (a shutout earns a little extra). Until a player's 50th career game a loss still pays a small credit; after that a loss costs up to 25 — more when their team was the favourite. Who was favoured is judged only on the matches in this view. Partners' points are nudged (up to 12%) toward the lower-rated partner. Score = 2 × points ÷ (games + 10), so a handful of games can't top the board. Optional ASS point-difference bonus: when enabled, an underdog win earns up to 20% extra according to the pre-match average ASS gap between the teams.",
   },
   {
     id: "custom",
@@ -676,6 +711,9 @@ export const LAB_OPTIONS = [
   },
 ];
 
+export const LAB_OPTIONS = ALL_LAB_OPTIONS.filter((option) => option.id !== "form");
+export const LAB_FORM_OPTION = ALL_LAB_OPTIONS.find((option) => option.id === "form");
+
 // The Custom option's sliders: what they set, their range and starting value.
 export const LAB_SLIDERS = [
   { key: "winBase", label: "Win points (balanced 4–3)", min: 20, max: 200, step: 5, def: MATCHUP_WIN_REF },
@@ -691,6 +729,7 @@ export const LAB_SLIDERS = [
   { key: "assEarlyGames", live: true, param: "earlyGames", label: "Previous-season ASS until season game", min: 0, max: 30, step: 1, def: 10 },
   { key: "assEarlyPrev", live: true, param: "earlyPrevGames", label: "Previous-season games used", min: 10, max: 100, step: 5, def: 25 },
   { key: "assMaturity", live: true, param: "maturity", label: "Veteran from career game", min: 0, max: 50, step: 1, def: 50 },
+  { key: "assPointDiff", live: true, group: "Point difference", param: "pointDiffBonus", label: "Bonus for underdog win", toggle: true, min: 0, max: 1, step: 1, def: 0 },
   { key: "earlyCareer", label: "Early-season fix", toggle: true, min: 0, max: 1, step: 1, def: 1 },
   { key: "earlyGames", label: "Previous-season ASS until season game", min: 0, max: 30, step: 1, def: 10 },
   { key: "earlyPrevGames", label: "Previous-season games used", min: 10, max: 100, step: 5, def: 25 },

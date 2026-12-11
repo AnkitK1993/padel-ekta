@@ -3,7 +3,7 @@
 // exactly, so the lab's "ASS (live)" option is always the Summary tab's board.
 // Run: node tests/tests-scoring-lab.mjs
 import { computeMatchEPDeltas, computeEPFull } from "../src/domain/ep.js";
-import { labEPDeltas, labEPFull, labWinPct, labOption, LAB_OPTIONS, LAB_SLIDERS, labAddGrace, labMatchupDeltas, matchupPoints, matchupMargin, labFormDeltas, labFormFull } from "../src/domain/scoring-lab.js";
+import { labEPDeltas, labEPFull, labWinPct, labOption, LAB_OPTIONS, LAB_FORM_OPTION, LAB_SLIDERS, labAddGrace, labMatchupDeltas, matchupPoints, matchupMargin, labFormDeltas, labFormFull, pointDiffMultiplier } from "../src/domain/scoring-lab.js";
 
 let pass = 0,
   fail = 0;
@@ -293,7 +293,9 @@ console.log("\n\x1b[36m── gap rule (graded) ──────────�
 {
   const live = labOption("live");
   const sl = LAB_SLIDERS.find((s) => s.key === "assMaturity");
-  ok("ASS (live) has its own veteran slider (0–50, default 50) that sets the engine's maturity", same(live.sliders, ["assSplit", "assMaturity", "assEarly", "assEarlyGames", "assEarlyPrev"]) && sl.param === "maturity" && sl.min === 0 && sl.max === 50 && sl.def === 50);
+  ok("ASS (live) has its own veteran slider (0–50, default 50) that sets the engine's maturity", same(live.sliders, ["assSplit", "assMaturity", "assEarly", "assEarlyGames", "assEarlyPrev", "assPointDiff"]) && sl.param === "maturity" && sl.min === 0 && sl.max === 50 && sl.def === 50);
+  const diff = LAB_SLIDERS.find((s) => s.key === "assPointDiff");
+  ok("ASS (live) point-difference toggle is disabled by default", diff.toggle && diff.def === 0 && diff.group === "Point difference" && diff.param === "pointDiffBonus");
   const at50 = labEPDeltas(w, career, { maturity: 50 }), base = labEPDeltas(w, career);
   ok("at 50 it is the live engine exactly", w.every((m) => same(at50.get(m).playerDeltas, base.get(m).playerDeltas)));
   const sp = LAB_SLIDERS.find((s) => s.key === "assSplit");
@@ -337,7 +339,7 @@ console.log("\n\x1b[36m── gap rule (graded) ──────────�
   const tf = labFormFull(labFormDeltas(toy, toy), { half: 30, k: 10 });
   ok("Form ASS: recent wins count more than old ones", tf.New.score > tf.Old.score && tf.New.games === tf.Old.games);
   const sl = (k) => LAB_SLIDERS.find((s) => s.key === k);
-  ok("Form ASS sliders: half-life 0–120 days (45), cushion 0–30 (10), previous seasons on, shared split / beginners / early fix, then the points switch, 27 in all", labOption("form").sliders.slice(0, 9).join() === "formHalf,formK,formAll,fSplit,fMaturity,fEarly,fEarlyGames,fEarlyPrev,fGap" && labOption("form").sliders.length === 27 && sl("formHalf").min === 0 && sl("formHalf").max === 120 && sl("formHalf").def === 45 && sl("formK").def === 10 && sl("formAll").toggle && sl("formAll").def === 1);
+  ok("Form ASS sliders: half-life 0–120 days (45), cushion 0–30 (10), previous seasons on, shared split / beginners / early fix, then the points switch, 27 in all", LAB_FORM_OPTION.sliders.slice(0, 9).join() === "formHalf,formK,formAll,fSplit,fMaturity,fEarly,fEarlyGames,fEarlyPrev,fGap" && LAB_FORM_OPTION.sliders.length === 27 && sl("formHalf").min === 0 && sl("formHalf").max === 120 && sl("formHalf").def === 45 && sl("formK").def === 10 && sl("formAll").toggle && sl("formAll").def === 1);
 }
 {
   // Form ASS's own sliders: their defaults must give exactly the live engine's
@@ -347,10 +349,10 @@ console.log("\n\x1b[36m── gap rule (graded) ──────────�
   // ASS mode: every slider not hidden by the points switch, at its default.
   const P = { ass: {}, gap: {}, win: {}, loss: {} };
   const shownIn = (sl, gapOn) => !sl.showIf || sl.showIf.key !== "fGap" || sl.showIf.is === (gapOn ? 1 : 0);
-  labOption("form").sliders.forEach((k) => { const sl = LAB_SLIDERS.find((x) => x.key === k); if (!shownIn(sl, false)) return; const [g, n] = sl.fp.split("."); if (P[g]) P[g][n] = val(k); });
+  LAB_FORM_OPTION.sliders.forEach((k) => { const sl = LAB_SLIDERS.find((x) => x.key === k); if (!shownIn(sl, false)) return; const [g, n] = sl.fp.split("."); if (P[g]) P[g][n] = val(k); });
   // Team-gap mode: shared sliders at their team-gap defaults, set on both.
   const G = { ass: {}, gap: {}, win: {}, loss: {} };
-  labOption("form").sliders.forEach((k) => { const sl = LAB_SLIDERS.find((x) => x.key === k); if (!shownIn(sl, true)) return;
+  LAB_FORM_OPTION.sliders.forEach((k) => { const sl = LAB_SLIDERS.find((x) => x.key === k); if (!shownIn(sl, true)) return;
     const raw = sl.defGap ?? sl.def; const v = sl.toggle ? !!raw : raw * (sl.paramScale ?? 1) + (sl.paramAdd ?? 0);
     const [g, n] = sl.fp.split("."); if (G[g]) G[g][n] = v; if (sl.fpGap) { const [g2, n2] = sl.fpGap.split("."); G[g2][n2] = sl.toggle ? !!raw : raw; } });
   ok("Form ASS: shared sliders move to 5% / game 10 / fix on in team-gap mode", G.gap.splitCap === 5 && G.gap.maturity === 10 && G.gap.earlyCareer === true && Math.abs(G.ass.splitMax - 0.05) < 1e-12);
@@ -383,8 +385,31 @@ console.log("\n\x1b[36m── grace marks ────────────�
   ok("touched matches say so", [...gr.values()].some((e) => e.grace && e.grace.player === "Lou" && e.grace.pts === 20));
 }
 
-console.log("\n\x1b[36m── option list ──────────────────────────────────────\x1b[0m");
-ok("six options: live, custom sliders, gap rule, grace marks, ASS before 1 Oct and Next Season (no Season 3)", LAB_OPTIONS.map((o) => o.id).join() === "live,custom,gaprule,grace,pre1oct,form" && labOption("form").label === "Next Season" && labOption("custom").kind === "matchup");
+console.log("\n\x1b[36m── point difference and option list ──────────────────\x1b[0m");
+ok("point-difference bonus scales to +20% at 30 ASS and stays capped", Math.abs(pointDiffMultiplier(10) - 1.0666666666666667) < 1e-12 && Math.abs(pointDiffMultiplier(20) - 1.1333333333333333) < 1e-12 && pointDiffMultiplier(30) === 1.2 && pointDiffMultiplier(45) === 1.2 && pointDiffMultiplier(-1) === 1);
+{
+  const warmups = Array.from({ length: 4 }, (_, i) => ({
+    date: `2026-01-0${i + 1}`,
+    teamA: ["StrongA", "StrongB"],
+    teamB: ["WeakA", "WeakB"],
+    scoreA: 4,
+    scoreB: 2,
+  }));
+  const upset = { date: "2026-01-05", teamA: ["WeakA", "WeakB"], teamB: ["StrongA", "StrongB"], scoreA: 4, scoreB: 2 };
+  const favouriteWin = { date: "2026-01-06", teamA: ["StrongA", "StrongB"], teamB: ["WeakA", "WeakB"], scoreA: 4, scoreB: 2 };
+  const matches = [...warmups, upset, favouriteWin];
+  const params = { splitMax: 0, marginW: 0 };
+  const baseline = labEPDeltas(matches, matches, params);
+  const off = labEPDeltas(matches, matches, { ...params, pointDiffBonus: false });
+  const on = labEPDeltas(matches, matches, { ...params, pointDiffBonus: true });
+  ok("point difference OFF exactly preserves ASS live points", matches.every((m) => same(off.get(m).playerDeltas, baseline.get(m).playerDeltas)));
+  const upsetBase = baseline.get(upset);
+  const upsetBonus = on.get(upset);
+  const gap = upsetBase.breakdown.WeakA.pointDiffGap;
+  ok("underdog win gets a proportional capped bonus based on pre-match team ASS gap", gap > 30 && upsetBonus.breakdown.WeakA.pointDiffFactor === 1.2 && upsetBonus.breakdown.WeakA.raw === Math.round(upsetBase.breakdown.WeakA.raw * 1.2));
+  ok("point difference does not change losses or stronger-team wins", ["StrongA", "StrongB"].every((p) => upsetBonus.breakdown[p].raw === upsetBase.breakdown[p].raw) && ["StrongA", "StrongB", "WeakA", "WeakB"].every((p) => on.get(favouriteWin).breakdown[p].raw === baseline.get(favouriteWin).breakdown[p].raw));
+}
+ok("Scoring Lab picker omits Next Season and retired stored selections fall back to ASS live", LAB_OPTIONS.map((o) => o.id).join() === "live,custom,gaprule,grace,pre1oct" && labOption("form").id === "live" && labOption("custom").kind === "matchup");
 {
   const half2s = (m) => (m.date < "2026-03-20" ? "S1" : "S2");
   const follow = labMatchupDeltas(career, career, { seasonGames: 0, seasonKey: half2s, gapRule: true, maturity: 30, splitCap: 0, liveFollows: true });
@@ -408,7 +433,7 @@ ok("six options: live, custom sliders, gap rule, grace marks, ASS before 1 Oct a
   });
   ok("liveParams split changes only the newcomer (ASS-scored) matches", nc > 0 && ncOk && vetSame, `nc=${nc} ncOk=${ncOk} vetSame=${vetSame}`);
 }
-ok("the sliders start at the Fair Matchup values", LAB_SLIDERS.filter((s) => !s.fp).map((s) => `${s.key}=${s.def}`).join() === "winBase=100,lossMax=20,splitCap=5,gapBalanced=15,gapFull=30,maturity=10,assSplit=12,assEarly=0,assEarlyGames=10,assEarlyPrev=25,assMaturity=50,earlyCareer=1,earlyGames=10,earlyPrevGames=25,graceMarks=10");
+ok("the sliders start at the Fair Matchup values", LAB_SLIDERS.filter((s) => !s.fp).map((s) => `${s.key}=${s.def}`).join() === "winBase=100,lossMax=20,splitCap=5,gapBalanced=15,gapFull=30,maturity=10,assSplit=12,assEarly=0,assEarlyGames=10,assEarlyPrev=25,assMaturity=50,assPointDiff=0,earlyCareer=1,earlyGames=10,earlyPrevGames=25,graceMarks=10");
 {
   const base = labMatchupDeltas(w, career, { seasonGames: 0, splitCap: 0 });
   const dflt = labMatchupDeltas(w, career, { seasonGames: 0, winBase: 100, lossMax: 20, splitCap: 0 });
