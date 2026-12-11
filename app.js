@@ -12682,6 +12682,40 @@ function _pairingOddsInner() {
   </div>`;
 }
 
+function _rankPairingsHtml() {
+  const rows = _poRes?.rankPairings || [];
+  if (!rows.length)
+    return '<div class="sub" style="padding:8px">Need some 2v2 matches in this view.</div>';
+  const rankLabels = ["#1", "#2", "#3", "#4"];
+  const cell = (count, appearances) =>
+    `<td style="text-align:center;padding:5px 3px;white-space:nowrap">${count ? `<span style="font-weight:800">${count}</span><span style="font-size:8px;color:var(--muted)"> ${Math.round((count / appearances) * 100)}%</span>` : '<span style="color:var(--muted)">–</span>'}</td>`;
+  const body = rows
+    .map((r) => {
+      return `<tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+        <td style="padding:5px 3px;font-size:10px;font-weight:700;text-transform:uppercase;white-space:nowrap">${escHtml(r.name)}</td>
+        <td style="text-align:center;font-weight:800">#${r.rank}</td>
+        <td style="text-align:center;color:var(--muted)">${r.appearances}</td>
+        ${[1, 2, 3, 4].map((rank) => rank === r.rank ? '<td style="text-align:center;color:var(--muted)">–</td>' : cell(r.partners[rank - 1], r.appearances)).join("")}
+      </tr>`;
+    })
+    .join("");
+  return `<div class="ana-card" style="padding:10px 12px">
+    <div style="font-size:9px;color:var(--muted);margin-bottom:8px;line-height:1.5">Each player's rank is based on the active ${_scoringLabel()} of all four players just before the match (#1 = highest). Counts and percentages show which rank their partner held, out of that player's matches at their own rank.</div>
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+      <table style="width:100%;border-collapse:collapse;font-size:11px">
+        <thead><tr>
+          <th style="padding:4px 3px;color:var(--muted);font-size:8px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.08)">PLAYER</th>
+          <th style="padding:4px 3px;color:var(--muted);font-size:8px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.08)">RANK</th>
+          <th style="padding:4px 3px;color:var(--muted);font-size:8px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.08)">PLAYED</th>
+          ${[1, 2, 3, 4].map((rank) => `<th style="padding:4px 3px;color:var(--muted);font-size:8px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.08);white-space:nowrap">WITH ${rankLabels[rank - 1]}</th>`).join("")}
+        </tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>
+    <div style="font-size:8px;color:var(--muted);margin-top:8px">Each cell is number of pairings · percentage of matches played at that rank. A dash means that rank cannot be their partner rank in those matches.</div>
+  </div>`;
+}
+
 function _buildChemistryLeaderboardHtml() {
   const scores = computeChemistryScores(activeMatches());
   if (!scores.length)
@@ -16720,6 +16754,12 @@ function renderAnalyticsPage(renderOpts = {}) {
       body: _pairingOddsHtml(am),
     },
     {
+      key: "rankpairings",
+      cat: "pairs",
+      title: "🏅 Pairing by Rank",
+      body: _rankPairingsHtml(),
+    },
+    {
       key: "scoringlab",
       cat: "elo",
       title: "🧪 Scoring Lab",
@@ -17403,7 +17443,7 @@ function renderAnalyticsPage(renderOpts = {}) {
     { key: "clutch", title: "🎯 Player Rankings", parts: [["clutch", "Clutch"], ["quality", "Quality"], ["carry", "Carry"], ["elogap", "Opponent Gap"]] },
     { key: "awards", title: "🏅 Awards & Badges", parts: [["awards", "Awards Board"], ["badgegallery", "Badge Gallery"], ["weightedmvp", "Weighted MVP"]] },
     { key: "partnergrid", cat: "pairs", title: "🤝 Partners", parts: [["allpairs", "All Pairs"], ["pairedh2h", "Paired H2H"], ["partnerloyalty", "Partner Loyalty"], ["partnergrid", "Partner / Opponent Grid"]] },
-    { key: "winratecalc", title: "🎯 Win Rate & Pairing Odds", parts: [["winratecalc", "Win Rate Calculator"], ["pairingodds", "Pairing Odds"]] },
+    { key: "winratecalc", title: "🎯 Win Rate & Pairing Odds", parts: [["winratecalc", "Win Rate Calculator"], ["pairingodds", "Pairing Odds"], ["rankpairings", "Pairing by Rank"]] },
   ].forEach(({ key, title, parts, cat }) => {
     const defs = parts
       .map(([k, label]) => {

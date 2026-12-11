@@ -79,6 +79,10 @@ console.log("\n\x1b[36m── worked example: A 90, B 80, C 70, D 60 ───�
   ok("A+C vs B+D (160 v 140) is unfair, A & C favoured", x.matches[3].kind === "unfair" && x.matches[3].favouredSide === "A");
   const g = (n) => x.rows.find((p) => p.name === n);
   ok("favoured counts: A 2, B 1, C 1, D 0", g("A").favoured === 2 && g("B").favoured === 1 && g("C").favoured === 1 && g("D").favoured === 0);
+  const ar1 = x.rankPairings.find((p) => p.name === "A" && p.rank === 1);
+  ok("rank pairing counts A at #1: two #2 partners, one #3, one #4", ar1.appearances === 4 && ar1.partners[1] === 2 && ar1.partners[2] === 1 && ar1.partners[3] === 1);
+  ok("rank pairing percentages use appearances at that rank", ar1.partners[1] / ar1.appearances === 0.5 && ar1.partners[2] / ar1.appearances === 0.25 && ar1.partners[3] / ar1.appearances === 0.25);
+  ok("a player is only listed for ranks they actually held", x.rankPairings.some((p) => p.name === "B" && p.rank === 2) && !x.rankPairings.some((p) => p.name === "B" && p.rank === 4));
 }
 
 console.log(`\n\x1b[1mPairing odds: ${pass}/${pass + fail} passed\x1b[0m  (${fail} failed)\n`);

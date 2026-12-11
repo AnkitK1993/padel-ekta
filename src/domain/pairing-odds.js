@@ -30,6 +30,7 @@ export function analyzePairingOdds(matches, { history = {}, def = 0, includeExce
   const cur = {}; // rating after the player's latest match
   const partneredToday = new Map(); // date -> Set("A|B") teammates so far that day
   const players = {};
+  const rankedPairings = new Map();
   const list = []; // classified matches, in order
   let skipped = 0;
 
@@ -57,6 +58,7 @@ export function analyzePairingOdds(matches, { history = {}, def = 0, includeExce
     }
 
     const order = [...four].sort((x, y) => before[y] - before[x] || x.localeCompare(y));
+    const rankByPlayer = new Map(order.map((p, i) => [p, i + 1]));
     const best = order[0];
     const worst = order[3];
     const sumA = before[a[0]] + before[a[1]];
@@ -77,6 +79,24 @@ export function analyzePairingOdds(matches, { history = {}, def = 0, includeExce
     const favouredSide = sumA === sumB ? null : sumA > sumB ? "A" : "B";
     const aWon = Number(m.scoreA) > Number(m.scoreB);
     list.push({ match: m, kind, wasException, gap, favouredSide, best, worst });
+
+    [a, b].forEach((team) => {
+      team.forEach((p) => {
+        let ranks = rankedPairings.get(p);
+        if (!ranks) {
+          ranks = new Map();
+          rankedPairings.set(p, ranks);
+        }
+        const rank = rankByPlayer.get(p);
+        let stats = ranks.get(rank);
+        if (!stats) {
+          stats = { appearances: 0, partners: [0, 0, 0, 0] };
+          ranks.set(rank, stats);
+        }
+        stats.appearances++;
+        stats.partners[rankByPlayer.get(team.find((partner) => partner !== p)) - 1]++;
+      });
+    });
 
     [["A", a, sumA - sumB, aWon], ["B", b, sumB - sumA, !aWon]].forEach(([side, team, edge, won]) => {
       team.forEach((p) => {
@@ -123,5 +143,8 @@ export function analyzePairingOdds(matches, { history = {}, def = 0, includeExce
     totals[x.kind]++;
     if (x.wasException) totals.excSeen++;
   });
-  return { rows, totals, matches: list };
+  const rankPairingsRows = [...rankedPairings].flatMap(([name, ranks]) =>
+    [...ranks].map(([rank, stats]) => ({ name, rank, ...stats })),
+  ).sort((x, y) => x.name.localeCompare(y.name) || x.rank - y.rank);
+  return { rows, totals, matches: list, rankPairings: rankPairingsRows };
 }
