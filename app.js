@@ -12430,12 +12430,12 @@ function _labGapTable() {
   return `<table class="lab-pts"><thead><tr><th>4–3, TEAM GAP</th><th>STRONGER WINS</th><th>STRONGER LOSES</th><th>WEAKER WINS</th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table><div class="lab-pts-n">A 4–0 win adds 20 to these. Losses run from 0 / −20 (balanced) to −30 / −40 for the stronger team when fully stacked; the weaker team never loses more than a balanced loss. Partner split up to ${_labCustom.splitCap}% (${Math.round((_labCustom.splitCap / 20) * 100) / 100}% per ASS point between partners).</div>`;
 }
 function _labPointDiffExamples() {
-  const examples = [[75, 85], [65, 85], [55, 85], [45, 85]];
+  const examples = [[75, 85], [65, 85], [56, 85], [55, 85], [45, 85]];
   const rows = examples
     .map(([underdogAss, opponentAss]) => {
       const gap = opponentAss - underdogAss;
       const factor = pointDiffMultiplier(gap);
-      return `<tr><td>${underdogAss} vs ${opponentAss} (gap ${gap})</td><td>+${Math.round((factor - 1) * 100)}%</td><td>${Math.round(100 * factor)} points</td></tr>`;
+      return `<tr><td>${underdogAss} vs ${opponentAss} (gap ${gap})</td><td>+${((factor - 1) * 100).toFixed(1)}%</td><td>${Math.round(100 * factor)} points</td></tr>`;
     })
     .join("");
   return `<div style="font-size:9px;color:var(--muted);margin-top:8px;line-height:1.5"><b style="color:var(--fg)">ASS point-difference bonus</b> applies only when the lower-average-ASS team wins. It compares each team's average ASS before the match, adds up to ${Math.round(POINT_DIFF_MAX_BONUS * 100)}% linearly, and caps the bonus at a ${POINT_DIFF_GAP_CAP}-point gap. It multiplies the existing win award before the partner split; it does not change losses. Examples below assume a 100-point win award before this bonus.</div>
@@ -12576,7 +12576,7 @@ function _scoringLabInner() {
           const b = e.breakdown[p];
           const role = b.vet ? `veteran (${b.careerGames} games)` : `newcomer (${b.careerGames} games)`;
           const split = b.shift ? ` · split ${b.shift > 0 ? "+" : ""}${b.shift}` : "";
-          const pointDiff = b.pointDiffBonus ? ` · ASS gap bonus +${b.pointDiffBonus} (${Math.round((b.pointDiffFactor - 1) * 100)}% on ${b.pointDiffGap.toFixed(1)} gap)` : "";
+          const pointDiff = b.pointDiffBonus ? ` · ASS gap bonus +${b.pointDiffBonus} (${((b.pointDiffFactor - 1) * 100).toFixed(1)}% on ${b.pointDiffGap.toFixed(1)} gap)` : "";
           return `<div><b>${escHtml(p)}</b> ${b.won ? "won" : "lost"} · ${role} · team win chance ${Math.round(100 * b.teamP)}%${e.oddsFrom === "ass" ? " (from team ASS)" : ""} · ${b.raw > 0 ? "+" : ""}${b.raw}${pointDiff}${split}${e.grace?.player === p ? ` · grace +${e.grace.pts}` : ""} = <b>${e.playerDeltas[p] > 0 ? "+" : ""}${e.playerDeltas[p]}</b></div>`;
         };
         detail = `<div class="lab-detail">${[...(m.teamA || []), ...(m.teamB || [])].map(line).join("")}</div>`;

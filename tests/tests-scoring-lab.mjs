@@ -386,7 +386,7 @@ console.log("\n\x1b[36m── grace marks ────────────�
 }
 
 console.log("\n\x1b[36m── point difference and option list ──────────────────\x1b[0m");
-ok("point-difference bonus scales to +20% at 30 ASS and stays capped", Math.abs(pointDiffMultiplier(10) - 1.0666666666666667) < 1e-12 && Math.abs(pointDiffMultiplier(20) - 1.1333333333333333) < 1e-12 && pointDiffMultiplier(30) === 1.2 && pointDiffMultiplier(45) === 1.2 && pointDiffMultiplier(-1) === 1);
+ok("point-difference bonus scales continuously (+13.3% at 20, +19.3% at 29), reaches +20% at 30, then caps", Math.abs(pointDiffMultiplier(10) - 1.0666666666666667) < 1e-12 && Math.abs(pointDiffMultiplier(20) - 1.1333333333333333) < 1e-12 && Math.abs(pointDiffMultiplier(29) - 1.1933333333333334) < 1e-12 && pointDiffMultiplier(29) > pointDiffMultiplier(20) && pointDiffMultiplier(30) === 1.2 && pointDiffMultiplier(45) === 1.2 && pointDiffMultiplier(-1) === 1);
 {
   const warmups = Array.from({ length: 4 }, (_, i) => ({
     date: `2026-01-0${i + 1}`,
