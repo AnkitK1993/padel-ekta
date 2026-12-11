@@ -12682,37 +12682,79 @@ function _pairingOddsInner() {
   </div>`;
 }
 
+let _rankPairingsPlayer = "";
+let _rankPairingsSort = { key: "name", dir: 1 };
+
+function _rankPairingsFilter(player) {
+  _rankPairingsPlayer = player;
+  const box = document.getElementById("rank-pairings-box");
+  if (box) box.innerHTML = _rankPairingsInner();
+}
+
+function _rankPairingsSortBy(key) {
+  _rankPairingsSort = {
+    key,
+    dir: _rankPairingsSort.key === key ? -_rankPairingsSort.dir : key === "name" ? 1 : -1,
+  };
+  const box = document.getElementById("rank-pairings-box");
+  if (box) box.innerHTML = _rankPairingsInner();
+}
+
 function _rankPairingsHtml() {
+  return `<div id="rank-pairings-box">${_rankPairingsInner()}</div>`;
+}
+
+function _rankPairingsInner() {
   const rows = _poRes?.rankPairings || [];
   if (!rows.length)
     return '<div class="sub" style="padding:8px">Need some 2v2 matches in this view.</div>';
+
   const rankLabels = ["#1", "#2", "#3", "#4"];
+  const players = [...new Set(rows.map((r) => r.name))].sort((a, b) => a.localeCompare(b));
+  const filtered = _rankPairingsPlayer ? rows.filter((r) => r.name === _rankPairingsPlayer) : rows;
+  const { key, dir } = _rankPairingsSort;
+  const value = (row) => {
+    if (key === "name") return row.name.toLocaleLowerCase();
+    if (key === "rank") return row.rank;
+    if (key === "played") return row.appearances;
+    const partnerRank = Number(key.slice(1));
+    const count = row.partners[partnerRank - 1];
+    return row.rank === partnerRank ? -1 : count / row.appearances;
+  };
+  const sorted = [...filtered].sort((a, b) => {
+    const av = value(a), bv = value(b);
+    if (av < bv) return -dir;
+    if (av > bv) return dir;
+    return a.name.localeCompare(b.name) || a.rank - b.rank;
+  });
   const cell = (count, appearances) =>
     `<td style="text-align:center;padding:5px 3px;white-space:nowrap">${count ? `<span style="font-weight:800">${count}</span><span style="font-size:8px;color:var(--muted)"> ${Math.round((count / appearances) * 100)}%</span>` : '<span style="color:var(--muted)">–</span>'}</td>`;
-  const body = rows
-    .map((r) => {
-      return `<tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
-        <td style="padding:5px 3px;font-size:10px;font-weight:700;text-transform:uppercase;white-space:nowrap">${escHtml(r.name)}</td>
-        <td style="text-align:center;font-weight:800">#${r.rank}</td>
-        <td style="text-align:center;color:var(--muted)">${r.appearances}</td>
-        ${[1, 2, 3, 4].map((rank) => rank === r.rank ? '<td style="text-align:center;color:var(--muted)">–</td>' : cell(r.partners[rank - 1], r.appearances)).join("")}
-      </tr>`;
-    })
+  const body = sorted
+    .map((r) => `<tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+      <td style="padding:5px 3px;font-size:10px;font-weight:700;text-transform:uppercase;white-space:nowrap">${escHtml(r.name)}</td>
+      <td style="text-align:center;font-weight:800">#${r.rank}</td>
+      <td style="text-align:center;color:var(--muted)">${r.appearances}</td>
+      ${[1, 2, 3, 4].map((rank) => rank === r.rank ? '<td style="text-align:center;color:var(--muted)">–</td>' : cell(r.partners[rank - 1], r.appearances)).join("")}
+    </tr>`)
     .join("");
+  const sortHeader = (sortKey, label, align = "center") =>
+    `<th aria-sort="${key === sortKey ? (dir > 0 ? "ascending" : "descending") : "none"}" onclick="_rankPairingsSortBy('${sortKey}')" style="padding:4px 3px;color:${key === sortKey ? "var(--theme)" : "var(--muted)"};font-size:8px;text-align:${align};border-bottom:1px solid rgba(255,255,255,0.08);white-space:nowrap;cursor:pointer;user-select:none">${label}</th>`;
+
   return `<div class="ana-card" style="padding:10px 12px">
     <div style="font-size:9px;color:var(--muted);margin-bottom:8px;line-height:1.5">Each player's rank is based on the active ${_scoringLabel()} of all four players just before the match (#1 = highest). Counts and percentages show which rank their partner held, out of that player's matches at their own rank.</div>
+    <label for="rank-pairings-player" style="display:block;font-size:8px;color:var(--muted);margin-bottom:4px">SEARCH BY PLAYER</label>
+    <select id="rank-pairings-player" onchange="_rankPairingsFilter(this.value)" style="width:100%;max-width:280px;margin-bottom:8px;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);background:var(--card);color:var(--fg);font:inherit">
+      <option value="">All players</option>
+      ${players.map((player) => `<option value="${escHtml(player)}"${player === _rankPairingsPlayer ? " selected" : ""}>${escHtml(player)}</option>`).join("")}
+    </select>
     <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
       <table style="width:100%;border-collapse:collapse;font-size:11px">
-        <thead><tr>
-          <th style="padding:4px 3px;color:var(--muted);font-size:8px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.08)">PLAYER</th>
-          <th style="padding:4px 3px;color:var(--muted);font-size:8px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.08)">RANK</th>
-          <th style="padding:4px 3px;color:var(--muted);font-size:8px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.08)">PLAYED</th>
-          ${[1, 2, 3, 4].map((rank) => `<th style="padding:4px 3px;color:var(--muted);font-size:8px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.08);white-space:nowrap">WITH ${rankLabels[rank - 1]}</th>`).join("")}
-        </tr></thead>
+        <thead><tr>${sortHeader("name", "PLAYER", "left")}${sortHeader("rank", "RANK")}${sortHeader("played", "PLAYED")}${[1, 2, 3, 4].map((rank) => sortHeader(`p${rank}`, `WITH ${rankLabels[rank - 1]}`)).join("")}</tr></thead>
         <tbody>${body}</tbody>
       </table>
+      ${sorted.length ? "" : '<div class="sub" style="padding:8px">No matches for this player.</div>'}
     </div>
-    <div style="font-size:8px;color:var(--muted);margin-top:8px">Each cell is number of pairings · percentage of matches played at that rank. A dash means that rank cannot be their partner rank in those matches.</div>
+    <div style="font-size:8px;color:var(--muted);margin-top:8px">Each cell is number of pairings · percentage of matches played at that rank. Click any header to sort; click it again to reverse. A dash means that rank cannot be their partner rank in those matches.</div>
   </div>`;
 }
 
@@ -18620,6 +18662,8 @@ Object.assign(window, {
   renderCompact,
   _pairingOddsSort,
   _pairingOddsExc,
+  _rankPairingsFilter,
+  _rankPairingsSortBy,
   _labPick,
   _labStep,
   _labPlayer,
