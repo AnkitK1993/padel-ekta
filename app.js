@@ -17290,6 +17290,37 @@ function renderAnalyticsPage(renderOpts = {}) {
       })(),
     },
     {
+      key: "mostdaysplayed",
+      cat: "activity",
+      title: "📅 Most Days Played",
+      body: (() => {
+        const daysByPlayer = new Map();
+        am.forEach((m) => {
+          if (!m.date) return;
+          [...new Set([...(m.teamA || []), ...(m.teamB || [])])].forEach((name) => {
+            if (!daysByPlayer.has(name)) daysByPlayer.set(name, new Set());
+            daysByPlayer.get(name).add(m.date);
+          });
+        });
+        const rows = [...daysByPlayer]
+          .map(([name, days]) => ({ name, days: days.size }))
+          .sort((a, b) => b.days - a.days || a.name.localeCompare(b.name))
+          .slice(0, 12);
+        if (!rows.length)
+          return '<div class="sub" style="padding:8px">No attendance data.</div>';
+        return `<div class="ana-card" style="padding:10px 12px">
+          <div style="font-size:9px;color:var(--muted);margin-bottom:8px">Distinct playing days attended in the selected view.</div>
+          ${rows
+            .map((p, i) => `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04)">
+              <div style="width:20px;font-size:10px;color:var(--muted)">#${i + 1}</div>
+              <div style="flex:1;font-size:11px;font-weight:700">${escHtml(p.name)}</div>
+              <div style="font-size:11px;font-weight:800;color:${i === 0 ? "var(--green)" : "var(--fg)"}">${p.days} ${p.days === 1 ? "day" : "days"}</div>
+            </div>`)
+            .join("")}
+        </div>`;
+      })(),
+    },
+    {
       key: "weightedmvp",
       cat: "players",
       title: "🏅 Weighted MVP Formula",
@@ -17474,7 +17505,7 @@ function renderAnalyticsPage(renderOpts = {}) {
     { key: "powerrank", title: "⚡ Power Rankings & Form", parts: [["powerrank", "Power Rankings"], ["playerform", "Player Form"], ["formclass", "Form vs Class"]] },
     { key: "scoredist", title: "📊 Scores & Margins", parts: [["scoredist", "Distribution"], ["scoreheatmap", "Heatmap"], ["marginhist", "Margin of Victory"], ["shutouts", "Shutouts"]] },
     { key: "dowvolume", title: "📅 Day of the Week", parts: [["dowvolume", "Volume"], ["dowwinpct", "Win %"], ["dowmatrix", "Matrix"]] },
-    { key: "attendancestreaks", title: "📌 Attendance & Absence", parts: [["attendancestreaks", "Attendance Streaks"], ["absencetracker", "Absence Tracker"]] },
+    { key: "attendancestreaks", title: "📌 Attendance & Absence", parts: [["attendancestreaks", "Attendance Streaks"], ["absencetracker", "Absence Tracker"], ["mostdaysplayed", "Days Played"]] },
     { key: "hof", title: "🏆 Hall of Fame", parts: [["hof", "Champions"], ["hallfame", "Records"]] },
     { key: "seasonmode", title: "🗓️ Seasons", parts: [["seasonmode", state.seasons.length ? "Awards" : "Monthly Recap"], ["seasoncompare", "Comparison"], ["seasonmovers", "Risers & Fallers"]] },
     { key: "assrankings", title: `⚡ ${_scLabel} Ratings`, parts: [["assrankings", "Rankings"], ["asshistory", "History"], ["asspeaklow", "Peak / Low"], ["ratingdist", "Distribution"]] },
