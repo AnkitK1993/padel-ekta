@@ -211,7 +211,10 @@ export function labEPDeltas(matches, career = null, params = {}) {
         const vet = games >= P.maturity;
         let raw;
         if (P.gapPoints) {
-          raw = assGapPointAward(role, won, matchMargin, pointDiffGap, P);
+          raw =
+            !won && P.maturity > 0 && games < P.maturity
+              ? Math.round(P.lossBase * (1 - teamP) * lossQ)
+              : assGapPointAward(role, won, matchMargin, pointDiffGap, P);
         } else if (won) {
           raw =
             P.winMode === "classic"
@@ -735,7 +738,7 @@ const ALL_LAB_OPTIONS = [
       "assPointDiff", "assDeadGamesToggle", "assShrinkage", "assRankGate", "assRankMinGames",
       "assReduceRating", "assReduceDays",
     ],
-    desc: "ASS (live), with a continuous combined-ASS gap rule. Up to a 10-point combined-team gap, balanced wins/losses use the balanced point ranges; from a 40-point gap, stronger-team wins pay less and losses cost more, while weaker-team wins pay more and losses cost less. Awards interpolate smoothly between those gaps. Each outcome's min/max sliders set the 4–3 and 4–0 awards. Partners still share points using the partner-split slider. The optional underdog bonus also scales continuously with the ASS gap. Turn gap-based points off to restore ordinary ASS points; ▲▼ compares this board with the actual ASS leaderboard. Customize initial dead games (default 10) to change the ASS calculation. Optionally hide ranks until a player reaches the selected career-game threshold (default 60). Rating reduction halves each match's points for every completed interval of age, measured against today's date. For example, points earned in the last 60 days count fully now, then count half if you play no matches for 60 days; another 60 days halves them again. A 0-day interval means no reduction.",
+    desc: "ASS (live), with a continuous combined-ASS gap rule. Up to a 10-point combined-team gap, balanced wins/losses use the balanced point ranges; from a 40-point gap, stronger-team wins pay less and losses cost more, while weaker-team wins pay more and losses cost less. Awards interpolate smoothly between those gaps. Each outcome's min/max sliders set the 4–3 and 4–0 awards. Partners still share points using the partner-split slider. The optional underdog bonus also scales continuously with the ASS gap. Beginner losses get a small points credit until the selected career-game threshold; set the threshold to 0 to disable the beginner bonus. Turn gap-based points off to restore ordinary ASS points; ▲▼ compares this board with the actual ASS leaderboard. Customize initial dead games (default 10) to change the ASS calculation. Optionally hide ranks until a player reaches the selected career-game threshold (default 60). Rating reduction halves each match's points for every completed interval of age, measured against today's date. For example, points earned in the last 60 days count fully now, then count half if you play no matches for 60 days; another 60 days halves them again. A 0-day interval means no reduction.",
   },
   {
     id: "custom",
@@ -832,7 +835,7 @@ export const LAB_SLIDERS = [
   { key: "assEarly", live: true, group: "ASS calculation", param: "earlyFix", label: "Early-season fix", toggle: true, min: 0, max: 1, step: 1, def: 0 },
   { key: "assEarlyGames", live: true, group: "ASS calculation", param: "earlyGames", label: "Previous-season ASS until season game", min: 0, max: 30, step: 1, def: 10 },
   { key: "assEarlyPrev", live: true, group: "ASS calculation", param: "earlyPrevGames", label: "Previous-season games used", min: 10, max: 100, step: 5, def: 25 },
-  { key: "assMaturity", live: true, group: "ASS calculation", param: "maturity", label: "Veteran from career game", min: 0, max: 50, step: 1, def: 50 },
+  { key: "assMaturity", live: true, group: "ASS calculation", param: "maturity", label: "Beginner bonus until career game", min: 0, max: 50, step: 1, def: 50 },
   { key: "assGapPoints", live: true, group: "Combined ASS gap points", param: "gapPoints", label: "Use continuous gap-based points", toggle: true, min: 0, max: 1, step: 1, def: 1 },
   { key: "assGapBalanced", live: true, rangePair: "assGapBand", rangeSide: "min", group: "Combined ASS gap points", param: "gapBalanced", label: "Balanced up to combined-team gap", min: 0, max: 40, step: 1, def: 10, showIf: { key: "assGapPoints", is: 1 } },
   { key: "assGapFull", live: true, rangePair: "assGapBand", rangeSide: "max", group: "Combined ASS gap points", param: "gapFull", label: "Fully stacked from combined-team gap", min: 1, max: 80, step: 1, def: 40, showIf: { key: "assGapPoints", is: 1 } },

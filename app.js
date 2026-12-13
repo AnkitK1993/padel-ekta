@@ -14222,6 +14222,123 @@ function _analyticsMatches() {
   );
 }
 
+let _statsWheelPlayers = [];
+function _statsPlayerWheelHtml(players) {
+  _statsWheelPlayers = players;
+  if (!players.length) return "";
+  const colors = [
+    { light: "#8295ff", dark: "#354bd2" },
+    { light: "#56dce1", dark: "#087f99" },
+    { light: "#57d9a8", dark: "#197456" },
+    { light: "#ffd080", dark: "#b96225" },
+    { light: "#ff85aa", dark: "#a93862" },
+  ];
+  const count = players.length;
+  const slice = 360 / count;
+  const polar = (angle, radius) => {
+    const radians = (angle * Math.PI) / 180;
+    return [120 + radius * Math.cos(radians), 120 + radius * Math.sin(radians)];
+  };
+  const gradients = colors
+    .slice(0, count)
+    .map(
+      (color, index) =>
+        `<linearGradient id="stats-wheel-gradient-${index}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${color.light}" /><stop offset="100%" stop-color="${color.dark}" /></linearGradient>`,
+    )
+    .join("");
+  const ticks = Array.from({ length: 60 }, (_, index) => {
+    const angle = -90 + index * 6;
+    const major = index % 5 === 0;
+    const [x1, y1] = polar(angle, major ? 113 : 116);
+    const [x2, y2] = polar(angle, 119);
+    return `<line class="stats-wheel-tick${major ? " is-major" : ""}" x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" />`;
+  }).join("");
+  const sectors = players
+    .map((player, index) => {
+      const start = -90 + index * slice;
+      const end = start + slice;
+      const mid = start + slice / 2;
+      const [x1, y1] = polar(start, 108);
+      const [x2, y2] = polar(end, 108);
+      const [tx, ty] = polar(mid, 80);
+      const shape =
+        count === 1
+          ? `<circle cx="120" cy="120" r="108" fill="url(#stats-wheel-gradient-${index})" />`
+          : `<path d="M 120 120 L ${x1.toFixed(2)} ${y1.toFixed(2)} A 108 108 0 ${slice > 180 ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="url(#stats-wheel-gradient-${index})" />`;
+      const name = player.name.trim().split(/\s+/)[0].slice(0, 11);
+      return {
+        sector: `<g class="stats-wheel-sector" data-rank="${player.rank}" data-player="${escHtml(player.name)}">${shape}</g>`,
+        label: `<span class="stats-wheel-name" style="left:${((tx / 240) * 100).toFixed(2)}%;top:${((ty / 240) * 100).toFixed(2)}%">${escHtml(name)}</span>`,
+      };
+    });
+  const wheelSectors = sectors.map((entry) => entry.sector).join("");
+  const wheelLabels = sectors.map((entry) => entry.label).join("");
+  return `<section class="stats-player-wheel" aria-label="Pick from the all-time top ${count} players">
+    <div class="stats-wheel-title"><span class="stats-wheel-heading"><span class="stats-wheel-heading-icon" aria-hidden="true">✦</span> PLAYER PICKER</span><span class="stats-wheel-title-badge">ALL-TIME TOP ${count}</span></div>
+    <div class="stats-wheel-layout">
+      <div class="stats-wheel-stage">
+        <div class="stats-wheel-pointer" aria-hidden="true"></div>
+        <svg id="stats-player-wheel" class="stats-wheel-disc" viewBox="0 0 240 240" data-player-count="${count}" role="img" aria-label="Wheel of the all-time top ${count} players"><defs>${gradients}</defs><circle class="stats-wheel-base" cx="120" cy="120" r="119" />${wheelSectors}<circle class="stats-wheel-rim" cx="120" cy="120" r="111" /><g class="stats-wheel-ticks">${ticks}</g><circle class="stats-wheel-hub" cx="120" cy="120" r="34" /><circle class="stats-wheel-hub-core" cx="120" cy="120" r="29" /></svg>
+        <div id="stats-player-wheel-labels" class="stats-wheel-label-rotor" aria-hidden="true">${wheelLabels}</div>
+        <button id="stats-player-wheel-spin" class="stats-wheel-spin" type="button" onclick="_spinStatsPlayerWheel()" aria-label="Spin to pick a player">SPIN</button>
+      </div>
+      <div id="stats-player-wheel-result" class="stats-wheel-result" aria-live="polite">
+        <div class="stats-wheel-result-kicker"><span class="stats-wheel-live-dot"></span><small>READY TO SPIN</small><span class="stats-wheel-rank">TOP ${count}</span></div>
+        <strong>Who's your next pick?</strong><span>Give the wheel a spin to reveal an all-time leader and explore their stats.</span>
+      </div>
+    </div>
+  </section>`;
+}
+
+function _spinStatsPlayerWheel() {
+  const wheel = document.getElementById("stats-player-wheel");
+  const spin = document.getElementById("stats-player-wheel-spin");
+  const result = document.getElementById("stats-player-wheel-result");
+  if (!wheel || !spin || !result || spin.disabled || !_statsWheelPlayers.length) return;
+
+  const chosenIndex = Math.floor(Math.random() * _statsWheelPlayers.length);
+  const chosen = _statsWheelPlayers[chosenIndex];
+  const slice = 360 / _statsWheelPlayers.length;
+  const turns = Math.floor((Number(wheel.dataset.rotation) || 0) / 360) + 5;
+  const target = turns * 360 + ((360 - (chosenIndex + 0.5) * slice) % 360);
+  wheel.dataset.rotation = String(target);
+  spin.disabled = true;
+  spin.textContent = "…";
+  result.innerHTML = "<small>SPINNING</small><strong>Picking a player…</strong><span>The wheel is settling on an all-time top-five player.</span>";
+  wheel.closest(".stats-player-wheel")?.classList.add("is-spinning");
+
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    wheel.removeEventListener("transitionend", onTransitionEnd);
+    spin.disabled = false;
+    spin.textContent = "SPIN";
+    wheel.closest(".stats-player-wheel")?.classList.remove("is-spinning");
+    result.innerHTML = `<div class="stats-wheel-result-kicker"><span class="stats-wheel-live-dot is-picked"></span><small>YOUR PICK</small><span class="stats-wheel-rank">RANK #${chosen.rank}</span></div>
+      <strong>${escHtml(chosen.name)}</strong>
+      <div class="stats-wheel-result-metrics"><span><b>${escHtml(_statsFmt(chosen.rating))}</b><small>ASS</small></span><span><b>${chosen.matches}</b><small>MATCHES</small></span><span><b>${chosen.winPct}%</b><small>WINS</small></span></div>
+      <button type="button" class="stats-wheel-open" onclick="openPlayerDetail(${jsArg(chosen.name)})"><span>OPEN PLAYER STATS</span><span aria-hidden="true">↗</span></button>`;
+  };
+  const onTransitionEnd = (event) => {
+    if (event.target === wheel && event.propertyName === "transform") finish();
+  };
+  wheel.addEventListener("transitionend", onTransitionEnd);
+  const labels = document.getElementById("stats-player-wheel-labels");
+  if (labels) {
+    labels.style.transform = `rotate(${target}deg)`;
+    labels.querySelectorAll(".stats-wheel-name").forEach((label) => {
+      label.style.transform = `translate(-50%, -50%) rotate(${-target}deg)`;
+    });
+  }
+  wheel.style.transform = `rotate(${target}deg)`;
+  const reduceMotion =
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.body.classList.contains("no-anim") ||
+    document.body.classList.contains("battery-saver");
+  window.setTimeout(finish, reduceMotion ? 50 : 5200);
+}
+
 // Shared by the Analytics season-pill row and the Home/Compact quick-switch
 // row (_homeSeasonPillHtml) — one place builds the "ALL SEASONS" + one pill
 // per season option list, newest-start-first.
@@ -14363,12 +14480,35 @@ function renderAnalyticsPage(renderOpts = {}) {
   // Statistics run over the season-scoped, GUEST-EXCLUDED set — never raw
   // state.matches — so players marked as guest don't appear in any stat.
   const am = _analyticsMatches();
+  const allTimeMatches = ratedMatches();
+  const allTimeRatingMap = _statsRatingMap(allTimeMatches);
+  const allTimeRows = computeStats(
+    allTimeMatches,
+    allTimeRatingMap,
+    _statsSrFn(allTimeRatingMap),
+  ).sort(
+    (a, b) =>
+      (allTimeRatingMap[b.name] ?? _statsDefault()) -
+        (allTimeRatingMap[a.name] ?? _statsDefault()) ||
+      b.gamePct - a.gamePct ||
+      a.name.localeCompare(b.name),
+  );
+  const playerWheelHtml = _statsPlayerWheelHtml(
+    allTimeRows.slice(0, 5).map((player, index) => ({
+      name: player.name,
+      rank: index + 1,
+      rating: allTimeRatingMap[player.name] ?? _statsDefault(),
+      matches: player.mp,
+      winPct: Math.round(player.winPct),
+    })),
+  );
   if (!am.length) {
     // Keep the season and date controls on screen, so a filter that matches
     // nothing can be changed back (it used to leave no way out).
     const _dateFiltered = (viewState.anaDateFilter || "all") !== "all";
     container.innerHTML =
       _analyticsStripHtml(false) +
+      playerWheelHtml +
       emptyState({
         icon: "📊",
         title: "No matches in this view",
@@ -17769,6 +17909,7 @@ function renderAnalyticsPage(renderOpts = {}) {
   if (!isDesktopDashboard) {
     container.innerHTML =
       filterPillsHtml +
+      playerWheelHtml +
       sectionsHtml.map((sec) => sec.html).join("");
   } else {
     const leftKeys = new Set([
@@ -17811,6 +17952,7 @@ function renderAnalyticsPage(renderOpts = {}) {
     });
     container.innerHTML = `
       ${filterPillsHtml}
+      ${playerWheelHtml}
       <div class="ana-dashboard">
         <div class="ana-col ana-col-left">${leftHtml.join("")}</div>
         <div class="ana-col ana-col-right">${rightHtml.join("")}</div>
@@ -18883,6 +19025,7 @@ Object.assign(window, {
   closePlayerPickerBackdrop,
   showAnalytics,
   renderAnalyticsPage,
+  _spinStatsPlayerWheel,
   toggleAnaSection,
   anaHandlePointerDown,
   populatePlayerDropdowns,

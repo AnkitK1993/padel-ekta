@@ -332,7 +332,7 @@ console.log("\n\x1b[36m── gap rule (graded) ──────────�
 {
   const live = labOption("live");
   const sl = LAB_SLIDERS.find((s) => s.key === "assMaturity");
-  ok("ASS (live) exposes veteran, gap-points, shrinkage, ranking, and reduction settings", ["assSplit", "assMaturity", "assGapPoints", "assGapBalanced", "assGapFull", "assPointDiff", "assDeadGamesToggle", "assShrinkage", "assRankGate", "assRankMinGames", "assReduceRating", "assReduceDays"].every((key) => live.sliders.includes(key)) && sl.param === "maturity" && sl.min === 0 && sl.max === 50 && sl.def === 50);
+  ok("ASS (live) exposes beginner bonus, gap-points, shrinkage, ranking, and reduction settings", ["assSplit", "assMaturity", "assGapPoints", "assGapBalanced", "assGapFull", "assPointDiff", "assDeadGamesToggle", "assShrinkage", "assRankGate", "assRankMinGames", "assReduceRating", "assReduceDays"].every((key) => live.sliders.includes(key)) && sl.param === "maturity" && sl.label === "Beginner bonus until career game" && sl.min === 0 && sl.max === 50 && sl.def === 50);
   const gapToggle = LAB_SLIDERS.find((s) => s.key === "assGapPoints");
   ok("continuous gap points default on, with gaps 10–40", gapToggle.toggle && gapToggle.def === 1 && gapToggle.param === "gapPoints" && LAB_SLIDERS.find((s) => s.key === "assGapBalanced").def === 10 && LAB_SLIDERS.find((s) => s.key === "assGapFull").def === 40);
   const deadGamesToggle = LAB_SLIDERS.find((s) => s.key === "assDeadGamesToggle");
@@ -398,6 +398,10 @@ console.log("\n\x1b[36m── gap rule (graded) ──────────�
   ok("ASS early-season fix changes the early win chances", s2.some((m) => fix.get(m).oddsFrom === "early" && Math.abs(fix.get(m).expA - plain2.get(m).expA) > 0.02));
   const at0 = labEPDeltas(w, career, { maturity: 0 });
   ok("at 0 every loss costs (no newcomer credit)", w.every((m) => Object.values(at0.get(m).breakdown).every((b) => b.won || b.raw <= 0)));
+  const beginnerMatch = { date: "2099-01-01", teamA: ["A", "B"], teamB: ["C", "D"], scoreA: 4, scoreB: 3 };
+  const beginnerBonus = labEPDeltas([beginnerMatch], [], { gapPoints: true, maturity: 1, splitMax: 0 }).get(beginnerMatch);
+  const beginnerBonusOff = labEPDeltas([beginnerMatch], [], { gapPoints: true, maturity: 0, splitMax: 0 }).get(beginnerMatch);
+  ok("ASS live gives a beginner loss credit above 0 and disables it at 0", beginnerBonus.playerDeltas.C > 0 && beginnerBonusOff.playerDeltas.C < 0);
 }
 {
   const half2 = (m) => (m.date < "2026-03-20" ? "S1" : "S2");
