@@ -475,37 +475,49 @@ async function main() {
     assert(updatedDefaults.deadGamesEnabled && updatedDefaults.deadGames === "50" && updatedDefaults.rankGateEnabled, "Legacy default ASS Live settings should migrate to 50 dead games and enabled rank eligibility");
     assert(updatedDefaults.rankMinGames === "60" && updatedDefaults.rankMinGamesDefault === "default 60", "Minimum games to receive a rank should default to fixed 60, not the player average");
     const liveMatchBorders = await evaluate(client, `(() => {
-      const balanced = document.querySelector("#scoring-lab-results .lab-row.ass-match-balanced");
+      const balanced = [...document.querySelectorAll("#scoring-lab-results .lab-row")]
+        .find((row) => !row.querySelector(".ass-rank-stronger"));
       const stronger = document.querySelector("#scoring-lab-results .lab-team.ass-rank-stronger");
       const oldLabels = document.querySelectorAll("#scoring-lab-results .ass-rank-status, #scoring-lab-results .ass-rank-team-role");
+      const balancedStyle = balanced && getComputedStyle(balanced);
+      const strongerStyle = stronger && getComputedStyle(stronger);
       return {
-        balancedBorder: !!balanced && getComputedStyle(balanced).borderRadius !== "0px",
-        strongerBorder: !!stronger && getComputedStyle(stronger).borderRadius !== "0px",
+        noBalancedBorder: !balanced || balancedStyle.borderTopWidth === "0px",
+        strongerRedBorder: !!stronger && strongerStyle.borderTopStyle === "solid" &&
+          strongerStyle.borderRadius !== "0px" && strongerStyle.borderTopColor.includes("248, 113, 113"),
         labelsRemoved: oldLabels.length === 0,
       };
     })()`);
     assert(
-      liveMatchBorders.balancedBorder && liveMatchBorders.strongerBorder && liveMatchBorders.labelsRemoved,
-      `ASS Live should use rounded green/red match borders without classification text: ${JSON.stringify(liveMatchBorders)}`,
+      liveMatchBorders.noBalancedBorder && liveMatchBorders.strongerRedBorder && liveMatchBorders.labelsRemoved,
+      `ASS Live should outline only stronger teams in red, without labels: ${JSON.stringify(liveMatchBorders)}`,
     );
-    await evaluate(client, `window._setScoringSystem("ass3");`);
-    await waitFor(
-      client,
-      `document.querySelector("#cmpMatches .smr-inner.ass-match-balanced") &&
-        document.querySelector("#cmpMatches .cmr-team.ass-rank-stronger")`,
-      "ASS S3 match classifications in Summary",
-    );
-    const summaryMatchBorders = await evaluate(client, `(() => {
-      const balanced = document.querySelector("#cmpMatches .smr-inner.ass-match-balanced");
-      const stronger = document.querySelector("#cmpMatches .cmr-team.ass-rank-stronger");
-      const oldLabels = document.querySelectorAll("#cmpMatches .ass-rank-status, #cmpMatches .ass-rank-team-role");
-      return {
-        balancedBorder: !!balanced && getComputedStyle(balanced).borderRadius !== "0px",
-        strongerBorder: !!stronger && getComputedStyle(stronger).borderRadius !== "0px",
-        labelsRemoved: oldLabels.length === 0,
-      };
-    })()`);
-    assert(summaryMatchBorders.balancedBorder && summaryMatchBorders.strongerBorder && summaryMatchBorders.labelsRemoved, "ASS S3 Summary should use rounded green/red match borders without classification text");
+    for (const [system, label] of [["ep", "ASS"], ["ass3", "ASS S3"]]) {
+      await evaluate(client, `window._setScoringSystem("${system}");`);
+      await waitFor(
+        client,
+        `document.querySelector("#cmpMatches .cmr-team.ass-rank-stronger")`,
+        `${label} match classifications in Summary`,
+      );
+      const summaryMatchBorders = await evaluate(client, `(() => {
+        const balanced = [...document.querySelectorAll("#cmpMatches .smr-inner")]
+          .find((row) => !row.querySelector(".ass-rank-stronger"));
+        const stronger = document.querySelector("#cmpMatches .cmr-team.ass-rank-stronger");
+        const oldLabels = document.querySelectorAll("#cmpMatches .ass-rank-status, #cmpMatches .ass-rank-team-role");
+        const balancedStyle = balanced && getComputedStyle(balanced);
+        const strongerStyle = stronger && getComputedStyle(stronger);
+        return {
+          noBalancedBorder: !balanced || balancedStyle.borderTopWidth === "0px",
+          strongerRedBorder: !!stronger && strongerStyle.borderTopStyle === "solid" &&
+            strongerStyle.borderRadius !== "0px" && strongerStyle.borderTopColor.includes("248, 113, 113"),
+          labelsRemoved: oldLabels.length === 0,
+        };
+      })()`);
+      assert(
+        summaryMatchBorders.noBalancedBorder && summaryMatchBorders.strongerRedBorder && summaryMatchBorders.labelsRemoved,
+        `${label} Summary should outline only stronger teams in red, without labels: ${JSON.stringify(summaryMatchBorders)}`,
+      );
+    }
     await evaluate(client, `window._setScoringSystem("ep");`);
     await evaluate(client, `document.querySelector('#scoring-lab-box [data-lab-section="REDUCING RATING"] summary').click();`);
     await evaluate(client, `document.querySelector('#scoring-lab-box [data-lab-section="REDUCING RATING"] .lab-switch').click();`);

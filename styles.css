@@ -1680,10 +1680,6 @@ select.cmp-sel:focus {
   width: auto;
   flex-shrink: 0;
 }
-.smr-inner.ass-match-balanced {
-  margin: 2px 3px;
-  padding: 2px 4px;
-}
 .smr-inner .cmr-meta {
   flex-shrink: 0;
 }
@@ -19509,9 +19505,6 @@ body.tv-open {
   padding: 7px 4px;
   cursor: pointer;
 }
-.lab-row.ass-match-balanced {
-  margin: 2px 0;
-}
 .lab-row .cmr-date {
   font-size: 9px;
   line-height: 1.2;
@@ -19554,10 +19547,6 @@ body.tv-open {
   font-weight: 700;
   color: var(--muted);
   letter-spacing: 0.02em;
-}
-.ass-match-balanced {
-  border: 1px solid rgba(74, 222, 128, 0.72);
-  border-radius: 12px;
 }
 .ass-rank-stronger {
   border: 1px solid rgba(248, 113, 113, 0.78);

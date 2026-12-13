@@ -100,7 +100,7 @@ export function buildSummaryMatchRow(
   const teamMarkup = (name) =>
     assRankInfo ? `<span class="smr-team-name">${escHtml(name)}</span>` : escHtml(name);
   return `<div class="smr-wrap${extraClass}">
-    <div class="smr-inner${assRankInfo?.balanced ? " ass-match-balanced" : ""}" ${clickHandler}>
+    <div class="smr-inner" ${clickHandler}>
       <span class="cmr-date">${fmtDate(m.date)
         .replace(/\s+\d{4}$/, "")
         .toUpperCase()}</span>

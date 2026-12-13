@@ -5820,7 +5820,13 @@ function renderCompact() {
   // Each match's points as priced inside its season — the same number its
   // overlay and History card show, whatever period is picked.
   const matchEloDeltas = rating.seasonDeltas(filtered);
-  const summaryRankInfo = (m) => (rating.system() === "ass3" ? _assRankInfo(matchEloDeltas.get(m), m) : null);
+  const summarySystem = rating.system();
+  const summaryRankDeltas =
+    summarySystem === "ep" || summarySystem === "ass3"
+      ? rating.labSeasonDeltas(filtered, _labParams(labOption("live")))
+      : null;
+  const summaryRankInfo = (m) =>
+    summaryRankDeltas ? _assRankInfo(summaryRankDeltas.get(m), m) : null;
 
   // Sync MATCHES PLAYED header controls
   const _deltaLbl = document.getElementById("cmp-delta-mode-lbl");
@@ -12247,12 +12253,7 @@ function _assRankInfo(entry, match) {
   const roleA = breakdown[teamA[0]]?.ratingRole;
   const roleB = breakdown[teamB[0]]?.ratingRole;
   if (!roleA || !roleB) return null;
-  const balanced = roleA === "balanced";
-  return {
-    balanced,
-    roleA: balanced ? "" : roleA,
-    roleB: balanced ? "" : roleB,
-  };
+  return { roleA, roleB };
 }
 
 const _labReductionDateKey = (opt) => {
@@ -12725,7 +12726,7 @@ function _scoringLabInner() {
         };
         detail = `<div class="lab-detail">${[...(m.teamA || []), ...(m.teamB || [])].map(line).join("")}</div>`;
       }
-      return `<div class="lab-m"><div class="lab-row${assRankInfo?.balanced ? " ass-match-balanced" : ""}"${detail ? ' onclick="_labToggleMatch(this)"' : ""}>
+      return `<div class="lab-m"><div class="lab-row"${detail ? ' onclick="_labToggleMatch(this)"' : ""}>
           <span class="cmr-date">${fmtDate(m.date).replace(/\s+\d{4}$/, "").toUpperCase()}</span>
           ${side(m.teamA || [], aWon, assRankInfo?.roleA)}
           <div class="lab-sc"><span class="cmr-sv ${aWon ? "cmr-win" : "cmr-loss"}">${m.scoreA}</span><span class="cmr-dash">–</span><span class="cmr-sv ${aWon ? "cmr-loss" : "cmr-win"}">${m.scoreB}</span>${chance}</div>
