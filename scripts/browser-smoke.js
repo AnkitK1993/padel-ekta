@@ -81,7 +81,7 @@ const SNAPSHOT_MATCHES = [
 // the fixture alone. (Ruled out along the way: Math.random — forcing it 0.0 vs
 // 0.999 leaves the hash identical; and ELO decay — the freeze pins new Date() to
 // 2026-06-15.)
-const ANALYTICS_SNAPSHOT_HASH = "39c48cf0";
+const ANALYTICS_SNAPSHOT_HASH = "2d2a5e78";
 
 function findBrowser() {
   const candidates = [
@@ -429,31 +429,11 @@ async function main() {
         document.querySelectorAll("#analytics-page-content .ana-sec").length > 0`,
       "Analytics lazy tab",
     );
-    await waitFor(
+    const hasStatsPlayerWheel = await evaluate(
       client,
-      `document.querySelector("#stats-player-wheel")`,
-      "All-time top-five player wheel",
+      `Boolean(document.querySelector(".stats-player-wheel"))`,
     );
-    const playerWheel = await evaluate(client, `(() => {
-      const wheel = document.querySelector("#stats-player-wheel");
-      return {
-        count: Number(wheel?.dataset.playerCount || 0),
-        names: [...(wheel?.querySelectorAll("[data-player]") || [])].map((node) => node.dataset.player),
-        labelCount: wheel?.parentElement.querySelectorAll(".stats-wheel-name").length || 0,
-      };
-    })()`);
-    assert(playerWheel.count > 0 && playerWheel.count <= 5 && playerWheel.names.length === playerWheel.count && playerWheel.labelCount === playerWheel.count, "Expected wheel sectors and readable labels for the all-time top five");
-    await evaluate(client, `document.querySelector("#stats-player-wheel-spin")?.click();`);
-    await waitFor(
-      client,
-      `document.querySelector("#stats-player-wheel-result .stats-wheel-open")`,
-      "Player wheel result",
-    );
-    const playerWheelPick = await evaluate(client, `(() => ({
-      name: document.querySelector("#stats-player-wheel-result strong")?.textContent,
-      available: [...document.querySelectorAll("#stats-player-wheel [data-player]")].some((node) => node.dataset.player === document.querySelector("#stats-player-wheel-result strong")?.textContent),
-    }))()`);
-    assert(playerWheelPick.name && playerWheelPick.available, "Wheel result should be one of the all-time top-five players");
+    assert(!hasStatsPlayerWheel, "Statistics should not render the player wheel");
     await evaluate(client, `toggleAnaSection("scoringlab");`);
     await waitFor(
       client,
