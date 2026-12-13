@@ -467,6 +467,35 @@ async function main() {
     }))()`);
     assert(updatedDefaults.deadGamesEnabled && updatedDefaults.deadGames === "50" && updatedDefaults.rankGateEnabled, "Legacy default ASS Live settings should migrate to 50 dead games and enabled rank eligibility");
     assert(updatedDefaults.rankMinGames === "60" && updatedDefaults.rankMinGamesDefault === "default 60", "Minimum games to receive a rank should default to fixed 60, not the player average");
+    const liveGapLabels = await evaluate(client, `(() => {
+      const tags = [...document.querySelectorAll("#scoring-lab-results .lab-list .ass-rank-status")];
+      const labels = tags.map((el) => el.textContent.trim());
+      const oneSided = tags.filter((el) => el.textContent.trim() === "ONE-SIDED");
+      const rolesComplete = oneSided.every((el) => {
+        const roles = [...el.closest(".lab-m").querySelectorAll(".ass-rank-team-role")].map((role) => role.textContent.trim());
+        return roles.length === 2 && roles.includes("STRONGER") && roles.includes("WEAKER");
+      });
+      return { count: labels.length, valid: labels.every((label) => label === "BALANCED" || label === "ONE-SIDED"), rolesComplete };
+    })()`);
+    assert(liveGapLabels.count > 0 && liveGapLabels.valid && liveGapLabels.rolesComplete, "ASS Live match history should label one-sided matches and identify stronger/weaker teams");
+    await evaluate(client, `window._setScoringSystem("ass3");`);
+    await waitFor(
+      client,
+      `document.querySelectorAll("#cmpMatches .ass-rank-status").length > 0`,
+      "ASS S3 match classifications in Summary",
+    );
+    const summaryGapLabels = await evaluate(client, `(() => {
+      const tags = [...document.querySelectorAll("#cmpMatches .ass-rank-status")];
+      const labels = tags.map((el) => el.textContent.trim());
+      const oneSided = tags.filter((el) => el.textContent.trim() === "ONE-SIDED");
+      const rolesComplete = oneSided.every((el) => {
+        const roles = [...el.closest(".smr-wrap").querySelectorAll(".ass-rank-team-role")].map((role) => role.textContent.trim());
+        return roles.length === 2 && roles.includes("STRONGER") && roles.includes("WEAKER");
+      });
+      return { count: labels.length, valid: labels.every((label) => label === "BALANCED" || label === "ONE-SIDED"), rolesComplete };
+    })()`);
+    assert(summaryGapLabels.count > 0 && summaryGapLabels.valid && summaryGapLabels.rolesComplete, "ASS S3 Summary match history should identify stronger/weaker teams in one-sided matches");
+    await evaluate(client, `window._setScoringSystem("ep");`);
     await evaluate(client, `document.querySelector('#scoring-lab-box [data-lab-section="REDUCING RATING"] summary').click();`);
     await evaluate(client, `document.querySelector('#scoring-lab-box [data-lab-section="REDUCING RATING"] .lab-switch').click();`);
     await waitFor(

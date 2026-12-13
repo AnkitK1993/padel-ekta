@@ -204,6 +204,12 @@ export function labEPDeltas(matches, career = null, params = {}) {
       const lossQ = (1 + P.marginW / 2 - P.marginW * normMargin) / shutout;
       const roleA = combinedAssA === combinedAssB ? "balanced" : combinedAssA > combinedAssB ? "stronger" : "weaker";
       const roleB = combinedAssA === combinedAssB ? "balanced" : combinedAssB > combinedAssA ? "stronger" : "weaker";
+      // Include every player with a rating by this match, irrespective of the rank-eligibility gate.
+      const ratingRoles = labRatingPositionRoles(
+        Object.fromEntries(Object.keys(careerGames).map((player) => [player, rating(player)])),
+        teamA,
+        teamB,
+      );
       const breakdown = {};
       const award = (p, teamP, won, pointDiffFactor, role) => {
         const games = careerGames[p];
@@ -250,6 +256,9 @@ export function labEPDeltas(matches, career = null, params = {}) {
           pointDiffFactor: won ? pointDiffFactor : 1,
           pointDiffBonus: raw - baseRaw,
           gapRole: P.gapPoints ? role : null,
+          ratingRole: teamA.includes(p) ? ratingRoles.roleA : ratingRoles.roleB,
+          ratingRank: ratingRoles.rankByName[p],
+          ratingTopHalf: ratingRoles.topHalfByName[p],
           combinedAssGap: pointDiffGap,
         };
         return raw;
@@ -361,6 +370,27 @@ export function labGameCounts(matches) {
     }),
   );
   return counts;
+}
+
+export function labRatingPositionRoles(ratings, teamA, teamB) {
+  const ranked = Object.entries(ratings || {}).sort(
+    ([nameA, ratingA], [nameB, ratingB]) =>
+      ratingB - ratingA || nameA.localeCompare(nameB, undefined, { sensitivity: "base" }),
+  );
+  const topHalfCount = Math.ceil(ranked.length / 2);
+  const topHalf = new Set(ranked.slice(0, topHalfCount).map(([name]) => name));
+  const topCountA = teamA.filter((name) => topHalf.has(name)).length;
+  const topCountB = teamB.filter((name) => topHalf.has(name)).length;
+  const roleA = topCountA === topCountB ? "balanced" : topCountA > topCountB ? "stronger" : "weaker";
+  const roleB = roleA === "balanced" ? "balanced" : roleA === "stronger" ? "weaker" : "stronger";
+  return {
+    rankByName: Object.fromEntries(ranked.map(([name], index) => [name, index + 1])),
+    topHalfByName: Object.fromEntries(ranked.map(([name]) => [name, topHalf.has(name)])),
+    topCountA,
+    topCountB,
+    roleA,
+    roleB,
+  };
 }
 
 // Form ASS: live ASS points, each match priced inside its own season

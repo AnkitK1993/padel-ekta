@@ -1664,9 +1664,27 @@ select.cmp-sel:focus {
   flex: 1;
   min-width: 0;
 }
+.smr-inner .cmr-team-ass-rank {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.smr-inner .cmr-team-ass-rank .smr-team-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
 .smr-inner .cmr-sc {
   width: auto;
   flex-shrink: 0;
+}
+.smr-inner .cmr-sc-ass-rank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
 }
 .smr-inner .cmr-meta {
   flex-shrink: 0;
@@ -19535,6 +19553,45 @@ body.tv-open {
   font-weight: 700;
   color: var(--muted);
   letter-spacing: 0.02em;
+}
+.ass-rank-status {
+  display: block;
+  font-size: 7px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.ass-rank-balanced {
+  color: var(--green);
+}
+.ass-rank-one-sided {
+  color: var(--gold);
+}
+.ass-rank-team-role {
+  display: inline-block;
+  flex: none;
+  padding: 1px 3px;
+  border-radius: 3px;
+  font-size: 6px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.ass-rank-team-stronger {
+  color: var(--gold);
+  background: rgba(255, 215, 0, 0.1);
+}
+.ass-rank-team-weaker {
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.07);
+}
+.lab-team .ass-rank-team-role {
+  align-self: flex-start;
+}
+.lab-team:last-child .ass-rank-team-role {
+  align-self: flex-end;
 }
 .lab-detail {
   display: none;

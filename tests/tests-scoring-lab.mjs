@@ -3,7 +3,7 @@
 // exactly, so the lab's "ASS (live)" option is always the Summary tab's board.
 // Run: node tests/tests-scoring-lab.mjs
 import { computeMatchEPDeltas, computeEPFull } from "../src/domain/ep.js";
-import { assGapPointAward, labEPDeltas, labEPFull, labReduceDeltas, labGameCounts, labWinPct, labOption, LAB_OPTIONS, LAB_FORM_OPTION, LAB_SLIDERS, labAddGrace, labMatchupDeltas, matchupPoints, matchupMargin, labFormDeltas, labFormFull, pointDiffMultiplier } from "../src/domain/scoring-lab.js";
+import { assGapPointAward, labEPDeltas, labEPFull, labReduceDeltas, labGameCounts, labRatingPositionRoles, labWinPct, labOption, LAB_OPTIONS, LAB_FORM_OPTION, LAB_SLIDERS, labAddGrace, labMatchupDeltas, matchupPoints, matchupMargin, labFormDeltas, labFormFull, pointDiffMultiplier } from "../src/domain/scoring-lab.js";
 
 let pass = 0,
   fail = 0;
@@ -40,6 +40,14 @@ const windows = {
   "one day": career.filter((m) => m.date === career[300].date),
 };
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+
+{
+  const ratings = { T1: 100, T2: 90, T3: 80, T4: 70, L1: 60, L2: 50, L3: 40, L4: 30 };
+  const evenSplit = labRatingPositionRoles(ratings, ["T1", "L1"], ["T2", "L2"]);
+  const threeTop = labRatingPositionRoles(ratings, ["T1", "T2"], ["T3", "L1"]);
+  ok("rank-position matchup is balanced when top-half players split evenly across teams", evenSplit.topCountA === 1 && evenSplit.topCountB === 1 && evenSplit.roleA === "balanced" && evenSplit.roleB === "balanced");
+  ok("team with fewer top-half players is weaker in a three-top/one-lower matchup", threeTop.topCountA === 2 && threeTop.topCountB === 1 && threeTop.roleA === "stronger" && threeTop.roleB === "weaker");
+}
 
 {
   const seasonOne = { teamA: ["A", "B"], teamB: ["C", "D"] };
@@ -367,6 +375,18 @@ console.log("\n\x1b[36m── gap rule (graded) ──────────�
     }),
   );
   ok("ASS live applies the configured point range using each match's combined pre-match ASS gap", gapIntegration && gapRoles.has("stronger") && gapRoles.has("weaker"));
+  const roleBreakdowns = labEPDeltas(w, career, { gapPoints: false, splitMax: 0 });
+  const roleBreakdownsComplete = w.every((m) => {
+    const breakdown = roleBreakdowns.get(m).breakdown;
+    const topCountA = m.teamA.filter((p) => breakdown[p].ratingTopHalf).length;
+    const topCountB = m.teamB.filter((p) => breakdown[p].ratingTopHalf).length;
+    const roleA = new Set(m.teamA.map((p) => breakdown[p].ratingRole));
+    const roleB = new Set(m.teamB.map((p) => breakdown[p].ratingRole));
+    const expectedA = topCountA === topCountB ? "balanced" : topCountA > topCountB ? "stronger" : "weaker";
+    const expectedB = topCountA === topCountB ? "balanced" : topCountB > topCountA ? "stronger" : "weaker";
+    return roleA.size === 1 && roleA.has(expectedA) && roleB.size === 1 && roleB.has(expectedB);
+  });
+  ok("ASS match breakdowns record rating-position roles even when gap points are disabled", roleBreakdownsComplete);
   const noDeadGames = labEPDeltas(w.slice(0, 20), career, { shrinkage: 0 });
   ok("zero initial dead games never produces invalid first-match ASS calculations", [...noDeadGames.values()].every((e) => Object.values(e.playerDeltas).every(Number.isFinite)));
   const at50 = labEPDeltas(w, career, { maturity: 50 }), base = labEPDeltas(w, career);

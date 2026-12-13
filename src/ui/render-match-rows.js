@@ -76,6 +76,7 @@ export function buildSummaryMatchRow(
   extraClass = "",
   matchIdx = null,
   eloDeltaMap = null,
+  assRankInfo = null,
 ) {
   const aWon = m.scoreA > m.scoreB;
   const winA = aWon ? "cmr-win" : "cmr-loss";
@@ -96,14 +97,25 @@ export function buildSummaryMatchRow(
       ? ""
       : `<span class="smr-ed ${d > 0 ? "smr-ed-pos" : d < 0 ? "smr-ed-neg" : "smr-ed-neu"}">${d > 0 ? "+" : ""}${d}</span>`;
   const eloD = eloDeltaMap?.get(m);
+  const assRankStatus = assRankInfo
+    ? `<span class="ass-rank-status ${assRankInfo.balanced ? "ass-rank-balanced" : "ass-rank-one-sided"}" title="All players ranked by rating; rank eligibility ignored. Top-half players: Team A ${assRankInfo.topHalfA}, Team B ${assRankInfo.topHalfB}">${assRankInfo.balanced ? "BALANCED" : "ONE-SIDED"}</span>`
+    : "";
+  const teamRole = (role) =>
+    role === "stronger" || role === "weaker"
+      ? `<span class="ass-rank-team-role ass-rank-team-${role}">${role.toUpperCase()}</span>`
+      : "";
+  const teamMarkup = (name, role) =>
+    role
+      ? `<span class="smr-team-name">${escHtml(name)}</span>${teamRole(role)}`
+      : escHtml(name);
   return `<div class="smr-wrap${extraClass}">
     <div class="smr-inner" ${clickHandler}>
       <span class="cmr-date">${fmtDate(m.date)
         .replace(/\s+\d{4}$/, "")
         .toUpperCase()}</span>
-      <span class="cmr-team ${winA}">${escHtml(teamA)}${_mkD(eloD?.dA)}</span>
-      <span class="cmr-sc"><span class="cmr-sv ${winA}">${m.scoreA}</span><span class="cmr-dash">–</span><span class="cmr-sv ${winB}">${m.scoreB}</span></span>
-      <span class="cmr-team cmr-team-r ${winB}">${escHtml(teamB)}${_mkD(eloD?.dB)}</span>
+      <span class="cmr-team${assRankInfo?.roleA ? " cmr-team-ass-rank" : ""} ${winA}">${teamMarkup(teamA, assRankInfo?.roleA)}${_mkD(eloD?.dA)}</span>
+      <span class="cmr-sc${assRankStatus ? " cmr-sc-ass-rank" : ""}"><span class="cmr-sv ${winA}">${m.scoreA}</span><span class="cmr-dash">–</span><span class="cmr-sv ${winB}">${m.scoreB}</span>${assRankStatus}</span>
+      <span class="cmr-team cmr-team-r${assRankInfo?.roleB ? " cmr-team-ass-rank" : ""} ${winB}">${teamMarkup(teamB, assRankInfo?.roleB)}${_mkD(eloD?.dB)}</span>
       <span class="cmr-meta">${badge}</span>
     </div>
     ${

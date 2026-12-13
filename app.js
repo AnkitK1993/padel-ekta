@@ -5820,6 +5820,7 @@ function renderCompact() {
   // Each match's points as priced inside its season — the same number its
   // overlay and History card show, whatever period is picked.
   const matchEloDeltas = rating.seasonDeltas(filtered);
+  const summaryRankInfo = (m) => (rating.system() === "ass3" ? _assRankInfo(matchEloDeltas.get(m), m) : null);
 
   // Sync MATCHES PLAYED header controls
   const _deltaLbl = document.getElementById("cmp-delta-mode-lbl");
@@ -5874,12 +5875,13 @@ function renderCompact() {
             " card-anim",
             state.matches.indexOf(m),
             matchEloDeltas,
+            summaryRankInfo(m),
           ),
         );
       const restRows = reversedMatches
         .slice(animCount)
         .map((m) =>
-          buildSummaryMatchRow(m, "", state.matches.indexOf(m), matchEloDeltas),
+          buildSummaryMatchRow(m, "", state.matches.indexOf(m), matchEloDeltas, summaryRankInfo(m)),
         );
       animRows.forEach((html, i) => {
         setTimeout(
@@ -5933,6 +5935,7 @@ function renderCompact() {
         i < 10 && !_nc ? " card-anim" : "",
         state.matches.indexOf(m),
         matchEloDeltas,
+        summaryRankInfo(m),
       ),
     );
     if (initRows.length) {
@@ -12236,6 +12239,37 @@ function _syncASS3Params() {
 }
 _syncASS3Params();
 
+function _assRankInfo(entry, match) {
+  const breakdown = entry?.breakdown || {};
+  const teamA = match?.teamA || [];
+  const teamB = match?.teamB || [];
+  if (!teamA.length || !teamB.length) return null;
+  const roleA = breakdown[teamA[0]]?.ratingRole;
+  const roleB = breakdown[teamB[0]]?.ratingRole;
+  if (!roleA || !roleB) return null;
+  const topHalfA = teamA.filter((player) => breakdown[player]?.ratingTopHalf).length;
+  const topHalfB = teamB.filter((player) => breakdown[player]?.ratingTopHalf).length;
+  const balanced = roleA === "balanced";
+  return {
+    balanced,
+    topHalfA,
+    topHalfB,
+    roleA: balanced ? "" : roleA,
+    roleB: balanced ? "" : roleB,
+  };
+}
+
+function _assRankStatus(info) {
+  if (!info) return "";
+  return `<span class="ass-rank-status ${info.balanced ? "ass-rank-balanced" : "ass-rank-one-sided"}" title="All players ranked by rating; rank eligibility ignored. Top-half players: Team A ${info.topHalfA}, Team B ${info.topHalfB}">${info.balanced ? "BALANCED" : "ONE-SIDED"}</span>`;
+}
+
+function _assRankTeamRole(role) {
+  return role
+    ? `<span class="ass-rank-team-role ass-rank-team-${role}">${role.toUpperCase()}</span>`
+    : "";
+}
+
 const _labReductionDateKey = (opt) => {
   const params =
     opt.kind === "ep"
@@ -12661,10 +12695,10 @@ function _scoringLabInner() {
     .map((m) => {
       const e = res.deltas?.get(m);
       const aWon = m.scoreA > m.scoreB;
-      const side = (team, won) =>
+      const side = (team, won, role) =>
         `<div class="lab-team ${won ? "cmr-win" : "cmr-loss"}">${team
           .map((p) => `<div class="lab-p${p === _labPlayerSel ? " lab-p-sel" : ""}"><span>${escHtml(p)}</span>${res.kind === "winpct" ? `<span class="smr-ed ${won ? "smr-ed-pos" : "smr-ed-neg"}">${won ? "W" : "L"}</span>` : pts(e?.playerDeltas?.[p])}</div>`)
-          .join("")}</div>`;
+          .join("")}${_assRankTeamRole(role)}</div>`;
       const mu = e?.matchup;
       const tagTxt = mu
         ? mu.kind === "newcomer"
@@ -12678,6 +12712,8 @@ function _scoringLabInner() {
         : e?.expA != null
           ? `<div class="lab-chance">${Math.round(100 * e.expA)}–${Math.round(100 * (1 - e.expA))}%</div>`
           : "";
+      const assRankInfo = opt.id === "live" ? _assRankInfo(e, m) : null;
+      const assRankStatus = _assRankStatus(assRankInfo);
       let detail = "";
       if (mu && mu.kind !== "newcomer") {
         const role = (p) => ((m.teamA || []).includes(p) ? mu.roleA : mu.roleB);
@@ -12707,9 +12743,9 @@ function _scoringLabInner() {
       }
       return `<div class="lab-m"><div class="lab-row"${detail ? ' onclick="_labToggleMatch(this)"' : ""}>
           <span class="cmr-date">${fmtDate(m.date).replace(/\s+\d{4}$/, "").toUpperCase()}</span>
-          ${side(m.teamA || [], aWon)}
-          <div class="lab-sc"><span class="cmr-sv ${aWon ? "cmr-win" : "cmr-loss"}">${m.scoreA}</span><span class="cmr-dash">–</span><span class="cmr-sv ${aWon ? "cmr-loss" : "cmr-win"}">${m.scoreB}</span>${chance}</div>
-          ${side(m.teamB || [], !aWon)}
+          ${side(m.teamA || [], aWon, assRankInfo?.roleA)}
+          <div class="lab-sc"><span class="cmr-sv ${aWon ? "cmr-win" : "cmr-loss"}">${m.scoreA}</span><span class="cmr-dash">–</span><span class="cmr-sv ${aWon ? "cmr-loss" : "cmr-win"}">${m.scoreB}</span>${chance}${assRankStatus ? `<div class="lab-chance">${assRankStatus}</div>` : ""}</div>
+          ${side(m.teamB || [], !aWon, assRankInfo?.roleB)}
         </div>${detail}</div>`;
     })
     .join("");
