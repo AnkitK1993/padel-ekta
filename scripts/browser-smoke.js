@@ -31,6 +31,13 @@ const SEED_MATCHES = [
     scoreA: 4,
     scoreB: 2,
   },
+  {
+    date: "2026-05-23",
+    teamA: ["Ankit", "Rahul"],
+    teamB: ["Sahil", "Puneet"],
+    scoreA: 6,
+    scoreB: 3,
+  },
 ];
 
 const SEED_PLAYERS = {
@@ -467,34 +474,38 @@ async function main() {
     }))()`);
     assert(updatedDefaults.deadGamesEnabled && updatedDefaults.deadGames === "50" && updatedDefaults.rankGateEnabled, "Legacy default ASS Live settings should migrate to 50 dead games and enabled rank eligibility");
     assert(updatedDefaults.rankMinGames === "60" && updatedDefaults.rankMinGamesDefault === "default 60", "Minimum games to receive a rank should default to fixed 60, not the player average");
-    const liveGapLabels = await evaluate(client, `(() => {
-      const tags = [...document.querySelectorAll("#scoring-lab-results .lab-list .ass-rank-status")];
-      const labels = tags.map((el) => el.textContent.trim());
-      const oneSided = tags.filter((el) => el.textContent.trim() === "ONE-SIDED");
-      const rolesComplete = oneSided.every((el) => {
-        const roles = [...el.closest(".lab-m").querySelectorAll(".ass-rank-team-role")].map((role) => role.textContent.trim());
-        return roles.length === 2 && roles.includes("STRONGER") && roles.includes("WEAKER");
-      });
-      return { count: labels.length, valid: labels.every((label) => label === "BALANCED" || label === "ONE-SIDED"), rolesComplete };
+    const liveMatchBorders = await evaluate(client, `(() => {
+      const balanced = document.querySelector("#scoring-lab-results .lab-row.ass-match-balanced");
+      const stronger = document.querySelector("#scoring-lab-results .lab-team.ass-rank-stronger");
+      const oldLabels = document.querySelectorAll("#scoring-lab-results .ass-rank-status, #scoring-lab-results .ass-rank-team-role");
+      return {
+        balancedBorder: !!balanced && getComputedStyle(balanced).borderRadius !== "0px",
+        strongerBorder: !!stronger && getComputedStyle(stronger).borderRadius !== "0px",
+        labelsRemoved: oldLabels.length === 0,
+      };
     })()`);
-    assert(liveGapLabels.count > 0 && liveGapLabels.valid && liveGapLabels.rolesComplete, "ASS Live match history should label one-sided matches and identify stronger/weaker teams");
+    assert(
+      liveMatchBorders.balancedBorder && liveMatchBorders.strongerBorder && liveMatchBorders.labelsRemoved,
+      `ASS Live should use rounded green/red match borders without classification text: ${JSON.stringify(liveMatchBorders)}`,
+    );
     await evaluate(client, `window._setScoringSystem("ass3");`);
     await waitFor(
       client,
-      `document.querySelectorAll("#cmpMatches .ass-rank-status").length > 0`,
+      `document.querySelector("#cmpMatches .smr-inner.ass-match-balanced") &&
+        document.querySelector("#cmpMatches .cmr-team.ass-rank-stronger")`,
       "ASS S3 match classifications in Summary",
     );
-    const summaryGapLabels = await evaluate(client, `(() => {
-      const tags = [...document.querySelectorAll("#cmpMatches .ass-rank-status")];
-      const labels = tags.map((el) => el.textContent.trim());
-      const oneSided = tags.filter((el) => el.textContent.trim() === "ONE-SIDED");
-      const rolesComplete = oneSided.every((el) => {
-        const roles = [...el.closest(".smr-wrap").querySelectorAll(".ass-rank-team-role")].map((role) => role.textContent.trim());
-        return roles.length === 2 && roles.includes("STRONGER") && roles.includes("WEAKER");
-      });
-      return { count: labels.length, valid: labels.every((label) => label === "BALANCED" || label === "ONE-SIDED"), rolesComplete };
+    const summaryMatchBorders = await evaluate(client, `(() => {
+      const balanced = document.querySelector("#cmpMatches .smr-inner.ass-match-balanced");
+      const stronger = document.querySelector("#cmpMatches .cmr-team.ass-rank-stronger");
+      const oldLabels = document.querySelectorAll("#cmpMatches .ass-rank-status, #cmpMatches .ass-rank-team-role");
+      return {
+        balancedBorder: !!balanced && getComputedStyle(balanced).borderRadius !== "0px",
+        strongerBorder: !!stronger && getComputedStyle(stronger).borderRadius !== "0px",
+        labelsRemoved: oldLabels.length === 0,
+      };
     })()`);
-    assert(summaryGapLabels.count > 0 && summaryGapLabels.valid && summaryGapLabels.rolesComplete, "ASS S3 Summary match history should identify stronger/weaker teams in one-sided matches");
+    assert(summaryMatchBorders.balancedBorder && summaryMatchBorders.strongerBorder && summaryMatchBorders.labelsRemoved, "ASS S3 Summary should use rounded green/red match borders without classification text");
     await evaluate(client, `window._setScoringSystem("ep");`);
     await evaluate(client, `document.querySelector('#scoring-lab-box [data-lab-section="REDUCING RATING"] summary').click();`);
     await evaluate(client, `document.querySelector('#scoring-lab-box [data-lab-section="REDUCING RATING"] .lab-switch').click();`);
@@ -586,7 +597,7 @@ async function main() {
     `);
     await waitFor(
       client,
-      `JSON.parse(localStorage.getItem("padel_cache_v5")).matches.length === 3`,
+      `JSON.parse(localStorage.getItem("padel_cache_v5")).matches.length === 4`,
       "Add-match cache update",
     );
     const addState = await evaluate(client, `(() => {
@@ -597,7 +608,7 @@ async function main() {
         inputValue: document.getElementById("matchTA").value
       };
     })()`);
-    assert(addState.matchCount === 3, "Expected add-match flow to save one match");
+    assert(addState.matchCount === 4, "Expected add-match flow to save one match");
     assert(addState.okText.includes("Added 1 match"), "Expected add success text");
     assert(
       !addState.inputValue.includes("6-1"),
