@@ -21,11 +21,20 @@ import {
   MATURITY_GAMES,
 } from "./ep.js";
 import { computeStats, ratingToSr } from "./stats.js";
-import { labMatchupDeltas, labEPFull, labFormDeltas, labFormFull } from "./scoring-lab.js";
-import { withoutGuestMatches, ratedMatches, isRatedMatch, _inSeason } from "./selectors.js";
+import {
+  labMatchupDeltas,
+  labEPDeltas,
+  labEPFull,
+  labReduceDeltas,
+  labGameCounts,
+  labAverageGameCount,
+  labFormDeltas,
+  labFormFull,
+} from "./scoring-lab.js";
+import { activeMatches, withoutGuestMatches, ratedMatches, isRatedMatch, _inSeason } from "./selectors.js";
 import { state } from "./state.js";
 
-export const SCORING_SYSTEMS = ["ep", "next", "fair", "fairgap", "glicko2", "openskill", "fairshare"];
+export const SCORING_SYSTEMS = ["ep", "ass3", "next", "fair", "fairgap", "glicko2", "openskill", "fairshare"];
 // Earned Points ("ep") carries the house name, "ASS". (The original
 // margin x opponent-strength engine, ASS CLASSIC, was retired.)
 export const SCORING_SYSTEM_LABELS = {
@@ -36,13 +45,14 @@ export const SCORING_SYSTEM_LABELS = {
   fair: "FAIR ASS",
   fairgap: "FAIR ASS GAP",
   next: "NEXT SEASON",
+  ass3: "ASS S3",
 };
 // Systems that fill the extra numeric column beside the rating — a "±"
 // confidence band for Glicko-2/OpenSkill, total points earned for EP.
-export const SCORING_SYSTEMS_WITH_CONFIDENCE = ["glicko2", "openskill", "ep", "fair", "fairgap", "next"];
+export const SCORING_SYSTEMS_WITH_CONFIDENCE = ["glicko2", "openskill", "ep", "ass3", "fair", "fairgap", "next"];
 // 0-based systems: no 1000 baseline, headline number small enough that the
 // decimal carries real ordering information.
-export const SCORING_SYSTEMS_ZERO_BASED = ["ep", "fair", "fairgap", "next"];
+export const SCORING_SYSTEMS_ZERO_BASED = ["ep", "ass3", "fair", "fairgap", "next"];
 // Points-based systems: a running total of earned points, a newcomer rule and
 // a per-match points entry. "fair" (FAIR ASS) is Fair Matchup Points from the
 // Scoring Lab: balanced / stacked team points + partner split, with any match
@@ -51,7 +61,7 @@ export const SCORING_SYSTEMS_ZERO_BASED = ["ep", "fair", "fairgap", "next"];
 // gap decides balanced (≤ 15) / graded / fully stacked (≥ 30), with the
 // early-season fix — a player's ASS over their last 40 games before the season
 // sets the gap until they have 10 games in the season.
-export const SCORING_SYSTEMS_POINTS = ["ep", "fair", "fairgap", "next"];
+export const SCORING_SYSTEMS_POINTS = ["ep", "ass3", "fair", "fairgap", "next"];
 // NEXT SEASON (the Scoring Lab's "Next Season" at its defaults): ASS points per
 // match — priced inside the match's season, with a win paying up to 30% more
 // against a stronger side, no margin bonus, a veteran's loss up to −15 and a
@@ -82,12 +92,20 @@ const isMatchup = (s) => Object.hasOwn(MATCHUP_SYSTEMS, s);
 const FAIR_SCALE = 2; // FAIR ASS score = 2 × points ÷ (games + 10), like ASS
 
 let _system = "ep";
+let _ass3Params = {};
 export function setActiveSystem(sys) {
   if (SCORING_SYSTEMS.includes(sys)) _system = sys;
   return _system;
 }
 export function activeSystem() {
   return _system;
+}
+export function setASS3Params(params = {}) {
+  const next = { ...params };
+  if (JSON.stringify(next) === JSON.stringify(_ass3Params)) return false;
+  _ass3Params = next;
+  invalidate();
+  return true;
 }
 
 // Ratings restart every season, so "the rating at / change from this match"
@@ -108,9 +126,8 @@ export function scopeFor(m, matches = ratedMatches()) {
 // memo-store's invalidateAll() clears it whenever the data changes.
 let _entryCache = new Map();
 // rating.map() results per match ARRAY (screens ask for the same window's map
-// many times in one render — e.g. once per player). An entry is only reused
-// while the array still has the same length and end elements and the career
-// history (state.matches) is unchanged; any data change also clears it.
+// many times in one render — e.g. once per player). ASS S3 reduction also
+// keys this cache to today's date so inactivity aging refreshes without a match.
 let _mapCache = new WeakMap();
 let _careerCounts = null; // { key, counts } — see careerGameCounts()
 // Per system + season: { src: the rated-match list it was built from, d: Map }.
@@ -138,9 +155,16 @@ function careerGameCounts() {
   _careerCounts = { key, src: state.matches, counts };
   return counts;
 }
+function _localDateKey() {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+function _reductionDateKey(s = _system, params = _ass3Params) {
+  return s === "ass3" && params.reduceRating ? _localDateKey() : "";
+}
 function _mapSig(matches, s) {
   const all = state.matches || [];
-  return [s, matches.length, matches[0], matches[matches.length - 1], all, all.length];
+  return [s, matches.length, matches[0], matches[matches.length - 1], all, all.length, _reductionDateKey(s)];
 }
 const _sameSig = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 
@@ -253,6 +277,34 @@ function fairDeltas(matches, s = "fair") {
 function fairFull(matches, s = "fair") {
   return labEPFull(fairDeltas(matches, s), { scale: FAIR_SCALE });
 }
+function ass3Deltas(matches) {
+  return labEPDeltas(matches, careerMatches(), { ..._ass3Params, seasonKey: scopeKey });
+}
+function ass3Full(matches) {
+  return rating.seasonFull(matches, "ass3");
+}
+function ass3ReducedDeltas(matches, deltas, params = _ass3Params) {
+  return labReduceDeltas(deltas, {
+    enabled: params.reduceRating,
+    days: params.reductionDays,
+    referenceDate: _localDateKey(),
+  });
+}
+function ass3RankedStats(rows) {
+  if (!_ass3Params.assRankGate) return rows;
+  const counts = labGameCounts(activeMatches());
+  const minGames = _ass3Params.assRankMinGamesCustom
+    ? Math.max(0, Number(_ass3Params.assRankMinGames) || 0)
+    : labAverageGameCount(counts);
+  return rows
+    .map((row) => ({ ...row, rankEligible: (counts[row.name] || 0) >= minGames }))
+    .sort(
+      (a, b) =>
+        Number(b.rankEligible) - Number(a.rankEligible) ||
+        b.sr - a.sr ||
+        b.gamePct - a.gamePct,
+    );
+}
 // NEXT SEASON: every rated match's points (each priced inside its season).
 // `extra`: matches that may not be saved yet (a "what's at stake" probe) —
 // then they're priced too, without touching the cache.
@@ -342,7 +394,7 @@ function nextTimeline(matches) {
 }
 // Running-score timeline for a points system (score after each match =
 // scale × points so far ÷ (games so far + shrinkage)), the same shape as ASS's.
-function pointsTimeline(matches, deltaMap, scale) {
+function pointsTimeline(matches, deltaMap, scale, shrinkage = EP_SHRINKAGE) {
   const history = {};
   const peaks = {};
   const lows = {};
@@ -365,7 +417,7 @@ function pointsTimeline(matches, deltaMap, scale) {
         const d = entry.playerDeltas[p];
         totals[p] += d;
         played[p]++;
-        const score = (scale * totals[p]) / (played[p] + EP_SHRINKAGE);
+        const score = (scale * totals[p]) / (played[p] + shrinkage);
         history[p].push({ date: m.date, elo: score, delta: d, won, opponent, scoreA: mine, scoreB: theirs });
         if (score > peaks[p]) peaks[p] = score;
         if (score < lows[p]) lows[p] = score;
@@ -378,6 +430,7 @@ function pointsTimeline(matches, deltaMap, scale) {
 
 export const rating = {
   system: () => _system,
+  reductionDateKey: (s = _system, params = _ass3Params) => _reductionDateKey(s, params),
   label: (s = _system) => SCORING_SYSTEM_LABELS[s],
   isZeroBased: (s = _system) => SCORING_SYSTEMS_ZERO_BASED.includes(s),
   hasConfidence: (s = _system) => SCORING_SYSTEMS_WITH_CONFIDENCE.includes(s),
@@ -412,6 +465,7 @@ export const rating = {
     if (s === "glicko2") return computeGlicko2Full(matches);
     if (s === "openskill") return computeOpenSkillFull(matches);
     if (s === "ep") return computeEPFull(matches, careerMatches());
+    if (s === "ass3") return ass3Full(matches);
     if (isMatchup(s)) return fairFull(matches, s);
     if (s === "next") return nextFull(matches);
     return null;
@@ -424,7 +478,7 @@ export const rating = {
     };
     if (s === "glicko2") return pick("r");
     if (s === "openskill") return pick("mu");
-    if (s === "ep" || isMatchup(s) || s === "next") return pick("score");
+    if (s === "ep" || s === "ass3" || isMatchup(s) || s === "next") return pick("score");
     return computeFairShare(matches);
   },
   map(matches, s = _system) {
@@ -440,7 +494,8 @@ export const rating = {
   // Per-player stats (record, SR, rank order) off a rating map. SR is scaled
   // with the SAME system's band, so a 0-based map can't be read as 1000-centred.
   stats(matches, ratingMap = rating.map(matches), s = _system) {
-    return computeStats(matches, ratingMap, rating.srFn(ratingMap, s));
+    const rows = computeStats(matches, ratingMap, rating.srFn(ratingMap, s));
+    return s === "ass3" ? ass3RankedStats(rows) : rows;
   },
   // The "±" / TOTAL column: RD for Glicko-2, ±3σ for OpenSkill, raw points for EP.
   conf(full, s = _system) {
@@ -464,7 +519,7 @@ export const rating = {
     const bySys = _entryCache.get(m);
     if (!(key in bySys))
       bySys[key] =
-        (s === "next" ? nextAllDeltas() : isMatchup(s) ? fairDeltas(scopeFor(m), s) : computeMatchEPDeltas(scopeFor(m), careerMatches())).get(m) ||
+        (s === "next" ? nextAllDeltas() : s === "ass3" ? rating.seasonDeltas([m], s) : isMatchup(s) ? fairDeltas(scopeFor(m), s) : computeMatchEPDeltas(scopeFor(m), careerMatches())).get(m) ||
         null;
     return bySys[key];
   },
@@ -484,11 +539,22 @@ export const rating = {
       groups.get(k).push(m);
     });
     const out = new Map();
+    const sourceSet = new Set(src);
     groups.forEach((ms, k) => {
+      const seasonMatches = scopeFor(ms[0], src);
+      const extras = ms.filter((m) => !sourceSet.has(m));
+      if (extras.length) {
+        const priced = rating.deltas([...seasonMatches, ...extras], s);
+        ms.forEach((m) => {
+          const entry = priced.get(m);
+          if (entry) out.set(m, entry);
+        });
+        return;
+      }
       const key = `${s}|${k}`;
       let hit = _seasonDeltaCache.get(key);
       if (!hit || hit.src !== src) {
-        hit = { src, d: rating.deltas(scopeFor(ms[0], src), s) };
+        hit = { src, d: rating.deltas(seasonMatches, s) };
         _seasonDeltaCache.set(key, hit);
       }
       ms.forEach((m) => {
@@ -496,7 +562,28 @@ export const rating = {
         if (e) out.set(m, e);
       });
     });
-    return out;
+    return s === "ass3" ? ass3ReducedDeltas(matches, out) : out;
+  },
+  // Scoring Lab variant: price each requested match in its full rated season,
+  // using the supplied ASS parameters, then return only the requested matches.
+  labSeasonDeltas(matches, params = {}) {
+    const src = ratedMatches();
+    const groups = new Map();
+    (matches || []).forEach((m) => {
+      const k = scopeKey(m);
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(m);
+    });
+    const out = new Map();
+    groups.forEach((requested) => {
+      const season = scopeFor(requested[0], src);
+      const priced = labEPDeltas(season, careerMatches(), { ...params, seasonKey: scopeKey });
+      requested.forEach((m) => {
+        const entry = priced.get(m);
+        if (entry) out.set(m, entry);
+      });
+    });
+    return ass3ReducedDeltas(matches, out, params);
   },
   // full() from season-priced points: { name: { ep, games, score } }.
   seasonFull(matches, s = _system) {
@@ -517,7 +604,7 @@ export const rating = {
   // EP only: running total points per player over a window ({} -> null elsewhere).
   totals(matches, s = _system) {
     if (!SCORING_SYSTEMS_POINTS.includes(s)) return null;
-    const full = s === "next" ? nextFull(matches) : isMatchup(s) ? fairFull(matches, s) : computeEPFull(matches, careerMatches());
+    const full = s === "next" ? nextFull(matches) : s === "ass3" ? ass3Full(matches) : isMatchup(s) ? fairFull(matches, s) : computeEPFull(matches, careerMatches());
     const out = {};
     Object.keys(full).forEach((n) => (out[n] = full[n].ep));
     return out;
@@ -530,10 +617,12 @@ export const rating = {
     if (s === "fairshare") return computeMatchFairShareDeltas(matches);
     if (isMatchup(s)) return fairDeltas(matches, s);
     if (s === "next") return nextDeltas(matches);
+    if (s === "ass3") return ass3Deltas(matches);
     return computeMatchEPDeltas(matches, careerMatches(), opts);
   },
   timeline(matches, s = _system) {
     if (s === "ep") return computeEPTimeline(matches, careerMatches());
+    if (s === "ass3") return pointsTimeline(matches, rating.seasonDeltas(matches, s), _ass3Params.scale ?? EP_SCALE, _ass3Params.rankShrinkage ?? _ass3Params.shrinkage ?? EP_SHRINKAGE);
     if (isMatchup(s)) return pointsTimeline(matches, fairDeltas(matches, s), FAIR_SCALE);
     if (s === "next") return nextTimeline(matches);
     return timelineFromDeltas(matches, rating.deltas(matches, s), 1000);
@@ -563,7 +652,10 @@ export const rating = {
     return Math.max(0, rating.maturityGames(s) - (careerGameCounts()[name] || 0));
   },
   // Career games to become a veteran: 50 on ASS, FAIR ASS GAP's own line.
-  maturityGames: (s = _system) => MATCHUP_SYSTEMS[s]?.maturity ?? MATURITY_GAMES,
+  maturityGames: (s = _system) =>
+    s === "ass3"
+      ? (_ass3Params.maturity ?? MATURITY_GAMES)
+      : MATCHUP_SYSTEMS[s]?.maturity ?? MATURITY_GAMES,
   // What a match about to be played is worth to each of its players on the
   // active system: the change to their leaderboard number — and on ASS the
   // points it pays — if their side wins and if it loses, for the given score.
@@ -596,7 +688,9 @@ export const rating = {
   // EP only: the leaderboard score a running points total over `games` games
   // would produce (what the board prints), for what-if projections.
   scoreFor(total, games, s = _system) {
-    return ((isMatchup(s) ? FAIR_SCALE : EP_SCALE) * total) / (games + EP_SHRINKAGE);
+    const scale = s === "ass3" ? (_ass3Params.scale ?? EP_SCALE) : isMatchup(s) ? FAIR_SCALE : EP_SCALE;
+    const shrinkage = s === "ass3" ? (_ass3Params.rankShrinkage ?? _ass3Params.shrinkage ?? EP_SHRINKAGE) : EP_SHRINKAGE;
+    return (scale * total) / (games + shrinkage);
   },
   // Numeric rounding to the precision the system prints with (whole numbers,
   // or 2 decimals for the 0-based score).

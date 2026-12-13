@@ -19618,6 +19618,37 @@ body.tv-open {
   border-top: 0;
   padding-top: 0;
 }
+.lab-slider-section {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.lab-slider-section:first-of-type {
+  border-top: 0;
+}
+.lab-slider-section > .lab-slider-sec {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0 2px;
+  border: 0;
+  cursor: pointer;
+  list-style: none;
+}
+.lab-slider-section > .lab-slider-sec::-webkit-details-marker {
+  display: none;
+}
+.lab-slider-section > .lab-slider-sec::after {
+  content: "+";
+  font-size: 13px;
+}
+.lab-slider-section[open] > .lab-slider-sec::after {
+  content: "−";
+}
+.lab-slider-section-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 0 2px;
+}
 .lab-toggle {
   flex-direction: row;
   align-items: center;

@@ -3,7 +3,7 @@
 // exactly, so the lab's "ASS (live)" option is always the Summary tab's board.
 // Run: node tests/tests-scoring-lab.mjs
 import { computeMatchEPDeltas, computeEPFull } from "../src/domain/ep.js";
-import { assGapPointAward, labEPDeltas, labEPFull, labWinPct, labOption, LAB_OPTIONS, LAB_FORM_OPTION, LAB_SLIDERS, labAddGrace, labMatchupDeltas, matchupPoints, matchupMargin, labFormDeltas, labFormFull, pointDiffMultiplier } from "../src/domain/scoring-lab.js";
+import { assGapPointAward, labEPDeltas, labEPFull, labReduceDeltas, labGameCounts, labAverageGameCount, labWinPct, labOption, LAB_OPTIONS, LAB_FORM_OPTION, LAB_SLIDERS, labAddGrace, labMatchupDeltas, matchupPoints, matchupMargin, labFormDeltas, labFormFull, pointDiffMultiplier } from "../src/domain/scoring-lab.js";
 
 let pass = 0,
   fail = 0;
@@ -40,6 +40,45 @@ const windows = {
   "one day": career.filter((m) => m.date === career[300].date),
 };
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+
+{
+  const seasonOne = { teamA: ["A", "B"], teamB: ["C", "D"] };
+  const seasonTwo = { teamA: ["A", "C"], teamB: ["B", "D"] };
+  const allCounts = labGameCounts([seasonOne, seasonTwo]);
+  const seasonCounts = labGameCounts([seasonTwo]);
+  ok("rank-game counts can use career history for all seasons or only the selected season", allCounts.A === 2 && allCounts.B === 2 && seasonCounts.A === 1 && seasonCounts.B === 1 && seasonCounts.C === 1);
+  ok("dynamic minimum rank games defaults to the rounded player average", labAverageGameCount({ A: 30, B: 60, C: 90 }) === 60);
+}
+
+{
+  const referenceDate = "2026-07-01";
+  const ages = [0, 59, 60, 119, 120];
+  const matches = ages.map((age) => ({
+    date: new Date(Date.parse(`${referenceDate}T00:00:00Z`) - age * 864e5).toISOString().slice(0, 10),
+    teamA: ["A"],
+    teamB: ["B"],
+  }));
+  const deltas = new Map(matches.map((m) => [m, { dA: 100, dB: -100, playerDeltas: { A: 100, B: -100 } }]));
+  const reduced = labReduceDeltas(deltas, { enabled: true, days: 60, referenceDate });
+  ok("rating reduction halves points at each complete day interval", ages.map((_, i) => reduced.get(matches[i]).playerDeltas.A).join(",") === "100,100,50,50,25");
+  ok("rating reduction disabled or set to 0 days preserves points", labReduceDeltas(deltas, { enabled: false, days: 60, referenceDate }) === deltas && labReduceDeltas(deltas, { enabled: true, days: 0, referenceDate }) === deltas);
+}
+
+{
+  const today = "2026-07-01";
+  const afterSixtyDays = new Date(Date.parse(`${today}T00:00:00Z`) + 60 * 864e5).toISOString().slice(0, 10);
+  const matches = [0, 30, 59].map((age) => ({
+    date: new Date(Date.parse(`${today}T00:00:00Z`) - age * 864e5).toISOString().slice(0, 10),
+    teamA: ["A"],
+    teamB: ["B"],
+  }));
+  const points = [120, 180, 220];
+  const deltas = new Map(matches.map((m, i) => [m, { playerDeltas: { A: points[i], B: -points[i] } }]));
+  const current = labReduceDeltas(deltas, { enabled: true, days: 60, referenceDate: today });
+  const inactive = labReduceDeltas(deltas, { enabled: true, days: 60, referenceDate: afterSixtyDays });
+  const score = (map) => labEPFull(map, { scale: 2, shrinkage: 10 }).A.score;
+  ok("an 80 rating from the last 60 days becomes 40 after 60 inactive days", score(current) === 80 && score(inactive) === 40);
+}
 
 console.log("\n\x1b[36m── default parameters = the live engine ─────────────\x1b[0m");
 for (const [label, w] of Object.entries(windows)) {
@@ -293,12 +332,15 @@ console.log("\n\x1b[36m── gap rule (graded) ──────────�
 {
   const live = labOption("live");
   const sl = LAB_SLIDERS.find((s) => s.key === "assMaturity");
-  ok("ASS (live) exposes veteran, gap-points, shrinkage, and ranking settings", ["assSplit", "assMaturity", "assGapPoints", "assGapBalanced", "assGapFull", "assPointDiff", "assDeadGamesToggle", "assShrinkage", "assRankGate", "assRankMinGames"].every((key) => live.sliders.includes(key)) && sl.param === "maturity" && sl.min === 0 && sl.max === 50 && sl.def === 50);
+  ok("ASS (live) exposes veteran, gap-points, shrinkage, ranking, and reduction settings", ["assSplit", "assMaturity", "assGapPoints", "assGapBalanced", "assGapFull", "assPointDiff", "assDeadGamesToggle", "assShrinkage", "assRankGate", "assRankMinGames", "assReduceRating", "assReduceDays"].every((key) => live.sliders.includes(key)) && sl.param === "maturity" && sl.min === 0 && sl.max === 50 && sl.def === 50);
   const gapToggle = LAB_SLIDERS.find((s) => s.key === "assGapPoints");
   ok("continuous gap points default on, with gaps 10–40", gapToggle.toggle && gapToggle.def === 1 && gapToggle.param === "gapPoints" && LAB_SLIDERS.find((s) => s.key === "assGapBalanced").def === 10 && LAB_SLIDERS.find((s) => s.key === "assGapFull").def === 40);
   const deadGamesToggle = LAB_SLIDERS.find((s) => s.key === "assDeadGamesToggle");
   const deadGames = LAB_SLIDERS.find((s) => s.key === "assShrinkage");
   ok("initial dead games are customizable only when their toggle is on", deadGamesToggle.toggle && deadGamesToggle.def === 0 && deadGames.showIf.key === "assDeadGamesToggle" && deadGames.def === 10);
+  const reduceToggle = LAB_SLIDERS.find((s) => s.key === "assReduceRating");
+  const reduceDays = LAB_SLIDERS.find((s) => s.key === "assReduceDays");
+  ok("rating reduction defaults off and halves at a configurable 0–120 day interval", reduceToggle.def === 0 && reduceDays.def === 60 && reduceDays.min === 0 && reduceDays.max === 120 && reduceDays.showIf.key === "assReduceRating");
   const pointDiff = LAB_SLIDERS.find((s) => s.key === "assPointDiff");
   ok("the underdog bonus remains independently toggleable in ASS live", pointDiff.toggle && pointDiff.param === "pointDiffBonus" && pointDiff.def === 0);
   ok("default combined-gap point ranges match the requested balanced and stronger/weaker awards",

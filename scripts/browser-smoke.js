@@ -429,6 +429,35 @@ async function main() {
         document.querySelectorAll("#analytics-page-content .ana-sec").length > 0`,
       "Analytics lazy tab",
     );
+    await evaluate(client, `toggleAnaSection("scoringlab");`);
+    await waitFor(
+      client,
+      `document.querySelector("#scoring-lab-box details.lab-slider-section")`,
+      "ASS Live scoring controls",
+    );
+    const collapsedLabSections = await evaluate(client, `(() => {
+      const sections = [...document.querySelectorAll("#scoring-lab-box details.lab-slider-section")];
+      return {
+        count: sections.length,
+        allCollapsed: sections.length > 0 && sections.every((section) => !section.open),
+        reducing: sections.find((section) => section.dataset.labSection === "REDUCING RATING") || null,
+      };
+    })()`);
+    assert(collapsedLabSections.count > 0 && collapsedLabSections.allCollapsed, "ASS Live slider sections should start collapsed");
+    assert(collapsedLabSections.reducing, "Expected the REDUCING RATING section");
+    await evaluate(client, `document.querySelector('#scoring-lab-box [data-lab-section="REDUCING RATING"] summary').click();`);
+    await evaluate(client, `document.querySelector('#scoring-lab-box [data-lab-section="REDUCING RATING"] .lab-switch').click();`);
+    await waitFor(
+      client,
+      `document.querySelector('#scoring-lab-box [data-lab-section="REDUCING RATING"] #lab-in-assReduceDays')`,
+      "Rating reduction interval slider",
+    );
+    const reductionControls = await evaluate(client, `(() => {
+      const section = document.querySelector('#scoring-lab-box [data-lab-section="REDUCING RATING"]');
+      const days = section?.querySelector("#lab-in-assReduceDays");
+      return { open: !!section?.open, min: days?.min, max: days?.max, value: days?.value };
+    })()`);
+    assert(reductionControls.open && reductionControls.min === "0" && reductionControls.max === "120" && reductionControls.value === "60", "Rating reduction should expose a 0–120 day slider defaulted to 60");
 
     // ── Analytics interactive-handler safety net ───────────────────────────
     // The snapshot guard covers rendered OUTPUT; this covers INTERACTIVITY,

@@ -3,6 +3,7 @@ import { computeStats, _normScores } from "./src/domain/stats.js";
 import {
   rating,
   setActiveSystem,
+  setASS3Params,
   scopeFor,
   scopeKey,
   careerMatches as _ratingCareerMatches,
@@ -17,7 +18,7 @@ import {
 import { checkDataHealth, formatHealthReport } from "./src/domain/data-health.js";
 import { mergeLocalIntoCloud, mergeRoster } from "./src/domain/sync-merge.js";
 import { analyzePairingOdds } from "./src/domain/pairing-odds.js";
-import { LAB_OPTIONS, LAB_SLIDERS, pointDiffMultiplier, labOption, labEPDeltas, labEPFull, labMatchupDeltas, labAddGrace, labFormDeltas, labFormFull } from "./src/domain/scoring-lab.js";
+import { LAB_OPTIONS, LAB_SLIDERS, pointDiffMultiplier, labOption, labEPDeltas, labEPFull, labGameCounts, labAverageGameCount, labMatchupDeltas, labAddGrace, labFormDeltas, labFormFull } from "./src/domain/scoring-lab.js";
 import { applyUndo, newLogId } from "./src/domain/audit.js";
 import {
   SUPERADMIN_EMAIL,
@@ -355,7 +356,8 @@ function _activeScoreMap() {
 // Statistics-page timeline, following the scoring picker. activeMatches() is
 // itself memoised and returns a stable reference until invalidated, so using
 // it as part of the cache key recomputes exactly once per data or system
-// change rather than once per section that asks for it.
+// change rather than once per section that asks for it. ASS S3 reduction also
+// refreshes the timeline when its local-calendar-day age changes.
 let _statsTimelineCache = null;
 function _activeTimeline() {
   const ms = activeMatches();
@@ -366,11 +368,12 @@ function _activeTimeline() {
     _statsTimelineCache.system === rating.system() &&
     _statsTimelineCache.matches === ms &&
     _statsTimelineCache.version === _dataVersion &&
+    _statsTimelineCache.reductionDate === rating.reductionDateKey() &&
     _statsTimelineCache.len === ms.length
   )
     return _statsTimelineCache.tl;
   const tl = _statsTimeline(ms);
-  _statsTimelineCache = { system: rating.system(), matches: ms, version: _dataVersion, len: ms.length, tl };
+  _statsTimelineCache = { system: rating.system(), matches: ms, version: _dataVersion, reductionDate: rating.reductionDateKey(), len: ms.length, tl };
   return tl;
 }
 function _activeHistory() {
@@ -889,11 +892,11 @@ let _homeRenderedVersion = -1,
   _homeRenderedFilter = "";
 let _compactRenderedVersion = -1,
   _compactRenderedFilter = "";
-// Summary-tab scoring SYSTEM — ASS ("ep"). FAIR ASS,
-// FAIR ASS GAP, Glicko-2 / OpenSkill / Fair Share still exist in the rating
-// service but are no longer offered. SR bands, defaults
+// Summary-tab scoring systems: ASS ("ep") and the saved Scoring Lab
+// configuration ("ass3"). Other systems still exist in the rating service
+// but are not offered here. SR bands, defaults
 // and printed forms all live in src/domain/rating-service.js.
-const SCORING_PICKABLE = ["ep"];
+const SCORING_PICKABLE = ["ep", "ass3"];
 const _srFnForSystem = (system, ratingMap) => rating.srFn(ratingMap, system);
 // The active system lives in the rating service (one copy, so no screen can
 // hold a different one); this block only restores the saved choice.
@@ -901,7 +904,7 @@ try {
   const _storedSys = localStorage.getItem("padel_scoring_system");
   // ASS CLASSIC ("ass") was retired: a device still set to it moves to the
   // default, and the retired season-format preference is dropped.
-  // Only ASS is offered here; a device left on another system moves back to ASS.
+  // Only ASS and ASS S3 are offered here; a device left on another system moves back to ASS.
   // FAIR ASS / FAIR ASS GAP left the picker: a device on either falls back to
   // ASS (the line below drops any choice no longer offered).
   if (_storedSys && SCORING_PICKABLE.includes(_storedSys)) setActiveSystem(_storedSys);
@@ -5201,6 +5204,11 @@ function renderHome() {
   const streakEl = document.getElementById("session-streak-badge");
   if (streakEl) streakEl.style.display = "none";
   const maxSR = stats[0].sr || 1;
+  const homeRankByName = {};
+  let nextHomeRank = 1;
+  stats.forEach((p) => {
+    homeRankByName[p.name] = p.rankEligible === false ? null : nextHomeRank++;
+  });
 
   // Score deltas (recent-5 and 30-day trend) for the card badges, from ASS.
   const _histAll = _activeHistory();
@@ -5232,15 +5240,17 @@ function renderHome() {
   });
 
   const cardHtmls = stats.map((p, i) => {
-    const rc = i === 0 ? "r1" : i === 1 ? "r2" : i === 2 ? "r3" : "";
+    const rank = homeRankByName[p.name];
+    const place = rank == null ? -1 : rank - 1;
+    const rc = place === 0 ? "r1" : place === 1 ? "r2" : place === 2 ? "r3" : "";
     const ri =
-      i === 0
+      place === 0
         ? `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" style="display:block"><defs><radialGradient id="mgG" cx="36%" cy="28%" r="72%"><stop offset="0%" stop-color="#fffce0"/><stop offset="28%" stop-color="#FFD700"/><stop offset="65%" stop-color="#C8920A"/><stop offset="100%" stop-color="#8B6307"/></radialGradient><radialGradient id="mgGHL" cx="30%" cy="22%" r="44%"><stop offset="0%" stop-color="rgba(255,255,255,0.6)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></radialGradient></defs><circle cx="20" cy="20" r="19.5" fill="#5c3700"/><circle cx="20" cy="20" r="18" fill="url(#mgG)"/><circle cx="20" cy="20" r="18" fill="url(#mgGHL)"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="rgba(255,240,120,0.55)" stroke-width="1.2"/><text x="20" y="27.5" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="19" font-weight="900" fill="#3d2000">1</text></svg>`
-        : i === 1
+        : place === 1
           ? `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" style="display:block"><defs><radialGradient id="mgS" cx="36%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff"/><stop offset="30%" stop-color="#d4d8e8"/><stop offset="65%" stop-color="#8a92b0"/><stop offset="100%" stop-color="#5a618a"/></radialGradient><radialGradient id="mgSHL" cx="30%" cy="22%" r="44%"><stop offset="0%" stop-color="rgba(255,255,255,0.65)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></radialGradient></defs><circle cx="20" cy="20" r="19.5" fill="#2a2f4a"/><circle cx="20" cy="20" r="18" fill="url(#mgS)"/><circle cx="20" cy="20" r="18" fill="url(#mgSHL)"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="rgba(200,210,240,0.5)" stroke-width="1.2"/><text x="20" y="27.5" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="19" font-weight="900" fill="#1a1f3a">2</text></svg>`
-          : i === 2
+          : place === 2
             ? `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" style="display:block"><defs><radialGradient id="mgB" cx="36%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffe8cc"/><stop offset="28%" stop-color="#CD853F"/><stop offset="65%" stop-color="#8B5A2B"/><stop offset="100%" stop-color="#5d3a1a"/></radialGradient><radialGradient id="mgBHL" cx="30%" cy="22%" r="44%"><stop offset="0%" stop-color="rgba(255,255,255,0.55)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></radialGradient></defs><circle cx="20" cy="20" r="19.5" fill="#3d1f08"/><circle cx="20" cy="20" r="18" fill="url(#mgB)"/><circle cx="20" cy="20" r="18" fill="url(#mgBHL)"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="rgba(255,180,100,0.5)" stroke-width="1.2"/><text x="20" y="27.5" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="19" font-weight="900" fill="#2d1000">3</text></svg>`
-            : i + 1;
+            : rank == null ? "—" : rank;
     const bw = ((p.sr / maxSR) * 100).toFixed(1);
     const normalizedSR = Math.max(0, Math.min(10, p.sr));
     const cardAngle = Math.round((normalizedSR / 10) * 180);
@@ -5560,6 +5570,32 @@ window.removeStatsCache = function removeStatsCache() {
   }
 };
 
+function _summaryRankMap(rows, compare, ascending = false) {
+  const ordered = [...rows].sort((a, b) => {
+    const eligibility = Number(a.rankEligible === false) - Number(b.rankEligible === false);
+    if (eligibility) return eligibility;
+    const result = compare(a, b);
+    if (result) return ascending ? result : -result;
+    return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+  });
+  const rankByName = {};
+  let position = 0;
+  let previous = null;
+  ordered.forEach((row) => {
+    if (row.rankEligible === false) {
+      rankByName[row.name] = null;
+      return;
+    }
+    position++;
+    rankByName[row.name] =
+      previous && compare(previous, row) === 0
+        ? rankByName[previous.name]
+        : position;
+    previous = row;
+  });
+  return { ordered, rankByName };
+}
+
 // ── RENDER COMPACT ─────────────────────────────────────────
 // _sweepNeedle -> ./render-anim.js
 
@@ -5630,23 +5666,12 @@ function renderCompact() {
     cmpSortKey = "ass";
     cmpSortAsc = false;
   }
-  const sorted = [...stats].sort((a, b) => {
-    const cmp = sortFns[cmpSortKey](a, b);
-    if (cmp !== 0) return cmpSortAsc ? cmp : -cmp;
-    return a.name.localeCompare(b.name, undefined, {
-      sensitivity: "base",
-    });
-  });
+  const currentRanks = _summaryRankMap(stats, sortFns[cmpSortKey], cmpSortAsc);
+  const sorted = currentRanks.ordered;
   // Competition ranking (1-2-2-4): players the active sort treats as equal
   // share a rank — for the default SR sort that means identical SR, G% and GW
   // — and the next distinct player skips the tied positions (two 4ths -> 6th).
-  const _cmpRankByName = {};
-  sorted.forEach((p, i) => {
-    _cmpRankByName[p.name] =
-      i > 0 && sortFns[cmpSortKey](sorted[i - 1], p) === 0
-        ? _cmpRankByName[sorted[i - 1].name]
-        : i + 1;
-  });
+  const _cmpRankByName = currentRanks.rankByName;
   const maxSR = sorted.length ? sorted[0].sr || 1 : 1;
   const fname = {
     all: "All Time",
@@ -5697,17 +5722,10 @@ function renderCompact() {
         : cmpSortKey === "conf"
           ? (a, b) => (_atConf?.[a.name] ?? 0) - (_atConf?.[b.name] ?? 0)
           : sortFns[cmpSortKey] || sortFns.sr;
-    const _atAll = [...rating.stats(_atMs, _atAss)].sort((a, b) => {
-      const cmp = _atSort(a, b);
-      if (cmp !== 0) return cmpSortAsc ? cmp : -cmp;
-      return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
-    });
-    _atAll.forEach((p, i) => {
-      _allTimeRankMap[p.name] =
-        i > 0 && _atSort(_atAll[i - 1], p) === 0
-          ? _allTimeRankMap[_atAll[i - 1].name]
-          : i + 1;
-    });
+    Object.assign(
+      _allTimeRankMap,
+      _summaryRankMap(rating.stats(_atMs, _atAss), _atSort, cmpSortAsc).rankByName,
+    );
   }
 
   // This-month rank map — used only in ALL TIME view to compute the ▲▼ delta.
@@ -5732,17 +5750,10 @@ function renderCompact() {
             : cmpSortKey === "sr"
             ? (a, b) => a.sr - b.sr
             : sortFns[cmpSortKey] || ((a, b) => a.sr - b.sr);
-      const _mSorted = [..._mStats].sort((a, b) => {
-        const cmp = _mSortFn(a, b);
-        if (cmp !== 0) return cmpSortAsc ? cmp : -cmp;
-        return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
-      });
-      _mSorted.forEach((p, i) => {
-        _recentRankMap[p.name] =
-          i > 0 && _mSortFn(_mSorted[i - 1], p) === 0
-            ? _recentRankMap[_mSorted[i - 1].name]
-            : i + 1;
-      });
+      Object.assign(
+        _recentRankMap,
+        _summaryRankMap(_mStats, _mSortFn, cmpSortAsc).rankByName,
+      );
     }
   }
   // 0-based systems have no 1000 line to colour against, so the field's own
@@ -5757,7 +5768,9 @@ function renderCompact() {
     const rank = _cmpRankByName[p.name];
     const rc = rank === 1 ? "rg" : rank === 2 ? "rs" : rank === 3 ? "rb2" : "";
     const ri =
-      rank === 1
+      rank == null
+        ? '<span class="rn" aria-label="Not ranked">—</span>'
+        : rank === 1
         ? "🥇"
         : rank === 2
           ? "🥈"
@@ -5779,7 +5792,7 @@ function renderCompact() {
         else if (diff < 0)
           rankDelta = `<span class="wk-rank-delta wk-down">▼${Math.abs(diff)}</span>`;
       }
-    } else if (allTimeRank) {
+    } else if (allTimeRank && rank != null) {
       const diff = allTimeRank - rank;
       if (diff > 0)
         rankDelta = `<span class="wk-rank-delta wk-up">▲${diff}</span>`;
@@ -9567,6 +9580,7 @@ const SCORING_SYSTEM_BLURBS = {
   openskill: "An open alternative to Xbox's TrueSkill, built for team games — tracks a skill estimate and how sure it is per player.",
   fairshare: "Individual points, doubles-aware: since opponents target the weaker partner, that player's rating swings more (both up and down) than a stronger partner's — same team result, split by who the match really rode on.",
   ep: "No free 1000 to sit on. Everyone starts at 0 and earns from every match — wins always pay, losses pay too while you're new, and only start costing once you have 50 games behind you. Ranked on points per match, so showing up counts but mileage alone can't buy a top spot.",
+  ass3: "Uses the saved ASS Live settings from Scoring Lab for point awards, dead games, and scoring shrinkage. Changes to those controls update ASS S3 automatically. When the minimum-games rank gate is enabled, players below its threshold are shown below ranked players without a rank; the threshold counts games in the selected season, or career games in All Seasons.",
   fair: "Rewards winning from a fair or underdog draw more than from a stacked one. Before each match the four players are ranked by this season's ASS: best + worst vs the middle two is balanced (win 100–120, loss 0 to −20); otherwise the stronger team wins only 50–70 and loses 30–40, the weaker team wins 120–140 and loses 0–20 (4–3 to 4–0). Partners' points are split by their ASS gap — the weaker partner gets more of a win, the stronger takes more of a loss (up to 10%). A match with a player under 50 career games is scored as ASS. Score = 2 × points ÷ (games + 10).",
   next: "ASS that follows current form. Every match pays ASS points (a win about 100 — up to 30% more for beating a stronger side, no extra for the margin; a veteran's loss up to −15; a newcomer's loss a small credit; up to 20% of a win moved to the lower-rated partner), but recent matches count more: a match's weight halves every 45 days, and last season's matches still count at their faded weight, so nobody restarts from zero. Score = 2 × weighted points ÷ (weighted matches + 10). TOTAL is the plain points earned in the matches shown.",
   fairgap: "FAIR ASS, but the teams' gap decides how stacked a match was. Add up both partners' ASS (this season — or, for a player's first 10 games of the season, their ASS over their last 25 games of the previous season, so the opening days aren't judged on near-zero ratings) for each team: a gap of up to 15 is balanced (win 100–120, loss 0 to −20) — in our matches the higher-rated team wins only about half of those. From a gap of 30 it's fully stacked: the stronger team wins only 50–70 and loses 30–40, the weaker team wins 120–140 and loses 0–20 — past 30 the stronger team wins about 7 in 10. In between, the points slide gradually from balanced to stacked. Partners' points are split by their ASS gap — the weaker partner gets more of a win, the stronger takes more of a loss (up to 5%). A match with a player under 10 career games is scored as ASS. Score = 2 × points ÷ (games + 10).",
@@ -9633,6 +9647,7 @@ function _setScoringSystem(sys) {
 // worked numeric example — a floating popup (not the picker sheet) so
 // tapping ⓘ never accidentally changes a selection.
 const SCORING_SYSTEM_EXAMPLES = {
+  ass3: `<b>Example:</b> the same match history can show a different ASS S3 score when you adjust the saved ASS Live controls. Open Scoring Lab, change the award ranges or dead-games setting, and the Summary's ASS S3 results use those saved values.`,
   fair: `<b>Example:</b> Vinit (ASS 96) + Nilesh (84) beat Rahul M (99) + Sachin (88) 4–3. Rahul M + Sachin were the stronger team, so this is an underdog win: +120 each, split by the partners' gap — <b>Nilesh +127, Vinit +113</b>. The stronger team lost 4–3: −30 each — <b>Rahul M −32, Sachin −28</b>. Had the stronger team won instead, they'd have earned only +50 each.`,
   next: `<b>Example:</b> a win today counts in full, a win 45 days ago counts half, one 90 days ago a quarter. Vinit's 211 matches add up to about 77 "effective" matches and 4,235 weighted points: 2 × 4,235 ÷ (77 + 10) ≈ <b>97.7</b>. A player who stops playing slowly drifts down; one on a good run climbs faster than on ASS.`,
   fairgap: `<b>Example:</b> Ankit (87) + Rahul G (80) = 167 play Vinit (99) + Sachin (86) = 185 — a gap of 18, a fifth of the way from balanced (15) to fully stacked (30). If Vinit + Sachin win 4–3 they get about <b>+90</b> each instead of +100; if Ankit + Rahul G win 4–3 they get about <b>+104</b>. With a gap of 30 or more those would be +50 and +120; with 15 or less, +100 either way.`,
@@ -12153,7 +12168,7 @@ function _buildPowerRankingsHtml() {
 // ── SCORING LAB (Statistics) ───────────────────────────────
 // Pick a way of scoring and see the leaderboard it gives for the matches in
 // view (the page's season + period filters), then every match with the points
-// each player got. Nothing here changes the live leaderboard.
+// each player got. Saved ASS Live controls also feed the optional ASS S3 board.
 let _labId = (() => {
   try {
     return labOption(localStorage.getItem("padel_lab_option")).id; // retired option → live
@@ -12165,11 +12180,19 @@ let _labPlayerSel = null; // filter the match list to one player
 let _labShown = 30; // matches listed before "show more"
 let _labMatches = []; // the matches in view (set on every page render)
 let _labCache = new Map(); // option id -> result, for the current _labMatches
+let _labExpandedSections = new Set();
 // The Custom option's slider values ({ winBase, vetLoss }), remembered.
+let _labRankMinGamesCustom = false;
 let _labCustom = (() => {
   const d = Object.fromEntries(LAB_SLIDERS.map((s) => [s.key, s.def]));
   try {
     const saved = JSON.parse(localStorage.getItem("padel_lab_custom") || "{}");
+    const savedRankMinGames = Number(saved.assRankMinGames);
+    _labRankMinGamesCustom =
+      saved.assRankMinGamesCustom === true ||
+      (!(saved.v >= 8) &&
+        Number.isFinite(savedRankMinGames) &&
+        savedRankMinGames !== LAB_SLIDERS.find((s) => s.key === "assRankMinGames")?.def);
     if (!(saved.v >= 2)) delete saved.gapBalanced; // the gap-rule default moved from 10 to 15
     if (!(saved.v >= 3)) delete saved.splitCap; // the partner-split default moved from 15 to 10
     if (!(saved.v >= 4)) delete saved.earlyCareer; // the early-season fix now starts on
@@ -12195,10 +12218,30 @@ const _labParams = (opt) => ({
       .map((s) => [s.param || s.key, _labCustom[s.key] * (s.paramScale ?? 1)]),
   ),
 });
+function _syncASS3Params() {
+  const changed = setASS3Params({
+    ..._labParams(labOption("live")),
+    assRankMinGamesCustom: _labRankMinGamesCustom,
+  });
+  if (!changed) return;
+  _invalidateStatsMemo();
+  _dataVersion++;
+}
+_syncASS3Params();
 
+const _labReductionDateKey = (opt) => {
+  const params =
+    opt.kind === "ep"
+      ? _labParams(opt)
+      : opt.kind === "grace" && rating.system() === "ass3"
+        ? _labParams(labOption("live"))
+        : {};
+  return rating.reductionDateKey("ass3", params);
+};
 const _labKey = (opt) =>
   `${opt.id}:${_labSliderKeys(opt).map((k) => _labCustom[k]).join(":")}` +
-  (opt.kind === "grace" ? `:${rating.system()}:${_labGracePlayer}:${opt.gracePts ?? ""}` : "");
+  (opt.kind === "grace" ? `:${rating.system()}:${_labGracePlayer}:${opt.gracePts ?? ""}` : "") +
+  `:${_labReductionDateKey(opt)}`;
 // Grace Marks: the player getting the extra points (remembered).
 let _labGracePlayer = (() => {
   try {
@@ -12218,20 +12261,15 @@ function _labGracePick(name) {
 }
 
 // { rows, deltas, totalLabel, fmt, kind } for one option over `matches`.
-function _labRun(opt, matches) {
+function _labRun(opt, matches, rankGameCounts) {
   const key = _labKey(opt);
   if (_labCache.has(key)) return _labCache.get(key);
   const career = _ratingCareerMatches();
-  const careerGames = {};
-  career.forEach((m) =>
-    [...(m.teamA || []), ...(m.teamB || [])].forEach((p) => {
-      careerGames[p] = (careerGames[p] || 0) + 1;
-    }),
-  );
   let full, deltas = null, totalOf = () => null, totalLabel = "", fmt = (v) => v.toFixed(2);
   if (opt.kind === "ep") {
-    deltas = labEPDeltas(matches, career, { seasonKey: scopeKey, ..._labParams(opt) });
-    full = labEPFull(deltas, _labParams(opt));
+    const params = _labParams(opt);
+    deltas = rating.labSeasonDeltas(matches, params);
+    full = labEPFull(deltas, params);
     totalOf = (p) => full[p]?.ep ?? null;
     totalLabel = "PTS";
   } else if (opt.kind === "grace") {
@@ -12240,11 +12278,15 @@ function _labRun(opt, matches) {
     const base =
       sys === "next"
         ? labEPDeltas(matches, career, { seasonKey: scopeKey, ...NEXT_PARAMS.ass })
+        : sys === "ass3"
+        ? rating.labSeasonDeltas(matches, _labParams(labOption("live")))
         : sys === "fair" || sys === "fairgap"
         ? labMatchupDeltas(matches, career, { seasonGames: 0, seasonKey: scopeKey, ...(sys === "fairgap" ? FAIR_GAP_PARAMS : {}) })
+        : sys === "ep"
+        ? rating.labSeasonDeltas(matches, {})
         : labEPDeltas(matches, career);
     deltas = labAddGrace(base, _labGracePlayer, opt.gracePts ?? _labCustom.graceMarks);
-    full = labEPFull(deltas, { scale: 2 });
+    full = labEPFull(deltas, sys === "ass3" ? _labParams(labOption("live")) : { scale: 2 });
     totalOf = (p) => full[p]?.ep ?? null;
     totalLabel = "PTS";
   } else if (opt.kind === "form") {
@@ -12312,7 +12354,7 @@ function _labRun(opt, matches) {
         opt.id !== "live" ||
         !_labSliderKeys(opt).includes("assRankGate") ||
         !_labCustom.assRankGate ||
-        (careerGames[r.name] ?? r.mp) >= _labCustom.assRankMinGames,
+        (rankGameCounts?.[r.name] ?? 0) >= _labCustom.assRankMinGames,
     }))
     .sort(
       (a, b) =>
@@ -12339,6 +12381,10 @@ function _scoringLabHtml(matches) {
 function _labRerender() {
   const box = document.getElementById("scoring-lab-box");
   if (box) box.innerHTML = _scoringLabInner();
+}
+function _labSectionToggle(section, open) {
+  if (open) _labExpandedSections.add(section);
+  else _labExpandedSections.delete(section);
 }
 function _labPick(id) {
   _labId = labOption(id).id;
@@ -12370,6 +12416,7 @@ function _labSlide(key, value) {
   if (!s) return;
   const before = _labCustom[key];
   _labCustom[key] = Math.min(s.max, Math.max(s.min, Number(value) || 0));
+  if (key === "assRankMinGames") _labRankMinGamesCustom = true;
   if (s.rangePair) {
     const peer = LAB_SLIDERS.find((x) => x.rangePair === s.rangePair && x.key !== key);
     if (peer) {
@@ -12394,20 +12441,22 @@ function _labSlide(key, value) {
   // A toggle that shows or hides other sliders redraws the panel.
   if (s.toggle && (key === "assPointDiff" || LAB_SLIDERS.some((x) => x.showIf?.key === key || (key === "fGap" && x.defGap != null)))) {
     try {
-      localStorage.setItem("padel_lab_custom", JSON.stringify({ ..._labCustom, v: 7 }));
+      localStorage.setItem("padel_lab_custom", JSON.stringify({ ..._labCustom, assRankMinGamesCustom: _labRankMinGamesCustom, v: 9 }));
     } catch (e) {
       noteError("app:_labSlide", e);
     }
+    _syncASS3Params();
     _labRerender();
     return;
   }
   const out = document.getElementById(`lab-sv-${key}`);
   if (out) out.textContent = s.toggle ? (_labCustom[key] ? "On" : "Off") : _labCustom[key];
   try {
-    localStorage.setItem("padel_lab_custom", JSON.stringify({ ..._labCustom, v: 7 }));
+    localStorage.setItem("padel_lab_custom", JSON.stringify({ ..._labCustom, assRankMinGamesCustom: _labRankMinGamesCustom, v: 9 }));
   } catch (e) {
     noteError("app:_labSlide", e);
   }
+  _syncASS3Params();
   clearTimeout(_labSlideTimer);
   _labSlideTimer = setTimeout(() => {
     const box = document.getElementById("scoring-lab-box");
@@ -12484,11 +12533,13 @@ function _labPointDiffExamples() {
 function _labSlidersReset() {
   const keys = _labSliderKeys(labOption(_labId));
   LAB_SLIDERS.filter((s) => keys.includes(s.key)).forEach((s) => (_labCustom[s.key] = s.def));
+  if (keys.includes("assRankMinGames")) _labRankMinGamesCustom = false;
   try {
-    localStorage.setItem("padel_lab_custom", JSON.stringify({ ..._labCustom, v: 7 }));
+    localStorage.setItem("padel_lab_custom", JSON.stringify({ ..._labCustom, assRankMinGamesCustom: _labRankMinGamesCustom, v: 9 }));
   } catch (e) {
     noteError("app:_labSlidersReset", e);
   }
+  _syncASS3Params();
   _labRerender();
 }
 function _labToggleMatch(el) {
@@ -12498,9 +12549,47 @@ function _labToggleMatch(el) {
 function _scoringLabInner() {
   const opt = labOption(_labId);
   const matches = _labMatches;
+  const rankGameCounts = labGameCounts(activeMatches());
+  const rankMinSlider = LAB_SLIDERS.find((s) => s.key === "assRankMinGames");
+  const rankMinGamesDefault = Math.min(
+    rankMinSlider.max,
+    Math.max(rankMinSlider.min, labAverageGameCount(rankGameCounts) || rankMinSlider.def),
+  );
+  if (!_labRankMinGamesCustom) _labCustom.assRankMinGames = rankMinGamesDefault;
   const { activeId, opts } = _seasonPillOptions();
   const seasonLbl = activeId === "all" ? "All seasons" : opts.find((o) => o.id === activeId)?.label || "Season";
   const scope = `${seasonLbl} · ${_analyticsDateFilterLabel(viewState.anaDateFilter || "all", viewState.anaDateFrom || "", viewState.anaDateTo || "")} · ${matches.length} match${matches.length === 1 ? "" : "es"}`;
+  const sliderDefs = _labSliderKeys(opt)
+    .map((key) => LAB_SLIDERS.find((s) => s.key === key))
+    .filter((s) => s && _labSliderShown(s));
+  const sliderControl = (s) =>
+    s.toggle
+      ? `<label class="lab-slider lab-toggle"><span class="lab-slider-l">${escHtml(s.label)} <b id="lab-sv-${s.key}">${_labCustom[s.key] ? "On" : "Off"}</b></span>
+          <input type="checkbox" class="lab-switch"${_labCustom[s.key] ? " checked" : ""} onchange="_labSlide('${s.key}', this.checked ? 1 : 0)" aria-label="${escHtml(s.label)}"></label>`
+      : `<label class="lab-slider"><span class="lab-slider-l">${escHtml(s.label)} <b id="lab-sv-${s.key}">${_labCustom[s.key]}</b></span>
+          <input id="lab-in-${s.key}" type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${_labCustom[s.key]}" oninput="_labSlide('${s.key}', this.value)" aria-label="${escHtml(s.label)}">
+          <span class="lab-slider-r"><span>${s.min}</span><span>default ${s.key === "assRankMinGames" ? rankMinGamesDefault : s.def}</span><span>${s.max}</span></span></label>`;
+  const liveSliderSections = (() => {
+    const groups = new Map();
+    sliderDefs.forEach((s) => {
+      const group = s.group || "ASS calculation";
+      if (!groups.has(group)) groups.set(group, []);
+      groups.get(group).push(s);
+    });
+    return [...groups]
+      .map(([group, sliders]) => `<details class="lab-slider-section" data-lab-section="${escHtml(group)}"${_labExpandedSections.has(group) ? " open" : ""}>
+        <summary class="lab-slider-sec" onclick="_labSectionToggle(this.parentElement.dataset.labSection, !this.parentElement.open)">${escHtml(group)}</summary>
+        <div class="lab-slider-section-content">${sliders.map(sliderControl).join("")}</div></details>`)
+      .join("");
+  })();
+  const regularSliderSections = sliderDefs
+    .map((s, i, all) => {
+      const group = (x) => x.group || (opt.kind === "matchup" && all.some((y) => y.live) ? (x.live ? "ASS · matches with a newer player" : "FAIR ASS GAP · matches of veterans") : "");
+      const currentGroup = group(s);
+      const heading = currentGroup && (i === 0 || currentGroup !== group(all[i - 1])) ? `<div class="lab-slider-sec">${escHtml(currentGroup)}</div>` : "";
+      return heading + sliderControl(s);
+    })
+    .join("");
   const picker = `<div class="lab-picker">
       <button class="ss-chip ss-chip-icon" onclick="_labStep(-1)" aria-label="Previous option">‹</button>
       <button class="ss-chip on lab-pick" onclick="openStripMenu('lab', this)">${escHtml(opt.label)}<span class="ss-chev">▾</span></button>
@@ -12520,28 +12609,12 @@ function _scoringLabInner() {
           : ""
     }<div class="lab-scope">${escHtml(scope)}</div></div>${
       _labSliderKeys(opt).length
-        ? `<div class="lab-sliders">${opt.kind === "grace" ? _labGracePickerHtml(matches) : ""}${_labSliderKeys(opt)
-            .map((k) => LAB_SLIDERS.find((s) => s.key === k))
-            .filter((s) => s && _labSliderShown(s))
-            .map((s, i, all) => {
-              // Head each group of sliders (Form ASS's groups; options that
-              // mix both engines).
-              const grp = (x) => x.group || (opt.kind === "matchup" && all.some((y) => y.live) ? (x.live ? "ASS · matches with a newer player" : "FAIR ASS GAP · matches of veterans") : "");
-              const g0 = grp(s);
-              const head = g0 && (i === 0 || g0 !== grp(all[i - 1])) ? `<div class="lab-slider-sec">${escHtml(g0)}</div>` : "";
-              return head + (s.toggle
-                ? `<label class="lab-slider lab-toggle"><span class="lab-slider-l">${escHtml(s.label)} <b id="lab-sv-${s.key}">${_labCustom[s.key] ? "On" : "Off"}</b></span>
-              <input type="checkbox" class="lab-switch"${_labCustom[s.key] ? " checked" : ""} onchange="_labSlide('${s.key}', this.checked ? 1 : 0)" aria-label="${escHtml(s.label)}"></label>`
-                : `<label class="lab-slider"><span class="lab-slider-l">${escHtml(s.label)} <b id="lab-sv-${s.key}">${_labCustom[s.key]}</b></span>
-              <input id="lab-in-${s.key}" type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${_labCustom[s.key]}" oninput="_labSlide('${s.key}', this.value)" aria-label="${escHtml(s.label)}">
-              <span class="lab-slider-r"><span>${s.min}</span><span>default ${s.def}</span><span>${s.max}</span></span></label>`);
-            })
-            .join("")}<button class="lab-reset" onclick="_labSlidersReset()">Reset to defaults</button></div>`
+        ? `<div class="lab-sliders">${opt.kind === "grace" ? _labGracePickerHtml(matches) : ""}${opt.id === "live" ? liveSliderSections : regularSliderSections}<button class="lab-reset" onclick="_labSlidersReset()">Reset to defaults</button></div>`
         : ""
     }`;
   if (!matches.length) return `${picker}<div class="sub" style="padding:8px">No matches in this view.</div>`;
 
-  const res = _labRun(opt, matches);
+  const res = _labRun(opt, matches, rankGameCounts);
   const live =
     opt.id === "live" &&
     !_labCustom.assGapPoints &&
@@ -12549,8 +12622,8 @@ function _scoringLabInner() {
     _labSliderKeys(opt).every((k) => _labCustom[k] === LAB_SLIDERS.find((s) => s.key === k)?.def)
       ? null
       : opt.kind === "grace"
-        ? _labRun({ ...opt, id: "grace0", sliders: [], gracePts: 0 }, matches)
-        : _labRun({ ...labOption("live"), id: "live0", sliders: [] }, matches); // the real live board
+        ? _labRun({ ...opt, id: "grace0", sliders: [], gracePts: 0 }, matches, rankGameCounts)
+        : _labRun({ ...labOption("live"), id: "live0", sliders: [] }, matches, rankGameCounts); // the real live board
   const liveRank = live ? Object.fromEntries(live.rows.map((r) => [r.name, r.rank])) : null;
   const mid = res.rows.length ? (res.rows[0].score + res.rows[res.rows.length - 1].score) / 2 : 0;
   const scoreCol = (v) => (v > mid ? "var(--green)" : v < mid ? "var(--red)" : "var(--muted)");
@@ -12572,7 +12645,7 @@ function _scoringLabInner() {
     })
     .join("");
   const table = `<div class="cmp-scroll lab-table"><table class="cmp"><thead><tr><th>#</th><th>PLAYER</th><th data-col="mp">MP</th><th data-col="record">W–L</th><th data-col="winPct">W%</th><th data-col="gw">GW</th><th data-col="gl">GL</th><th data-col="gamePct">G%</th><th data-col="conf">${res.totalLabel}</th><th data-col="ass">SCORE</th></tr></thead><tbody>${body}</tbody></table></div>
-    <div class="lab-note">${live ? (opt.kind === "grace" ? `▲▼ = places gained / lost against the same ${escHtml(rating.label())} board without grace marks. ` : "▲▼ = places gained / lost against the live ASS board. ") : ""}${opt.id === "live" && _labCustom.assRankGate ? `— = not ranked until ${_labCustom.assRankMinGames} career games. ` : ""}Tap a player to list only their matches.</div>`;
+    <div class="lab-note">${live ? (opt.kind === "grace" ? `▲▼ = places gained / lost against the same ${escHtml(rating.label())} board without grace marks. ` : "▲▼ = places gained / lost against the live ASS board. ") : ""}${opt.id === "live" && _labCustom.assRankGate ? `— = not ranked until ${_labCustom.assRankMinGames} ${_activeSeason() ? "games in this season" : "career games"}. ` : ""}Tap a player to list only their matches.</div>`;
 
   // Matches, newest first, with every player's points.
   const list = [...matches].filter((m) => !_labPlayerSel || [...(m.teamA || []), ...(m.teamB || [])].includes(_labPlayerSel)).reverse();
@@ -18764,6 +18837,7 @@ Object.assign(window, {
   _labMore,
   _labToggleMatch,
   _labSlide,
+  _labSectionToggle,
   _labGracePick,
   _labSlidersReset,
   setCmpSort,

@@ -42,7 +42,7 @@ export function dataVersion() {
 // The active scoring system is part of every key: stats carry SR and a rank
 // order derived from the rating, so a picker change must never reuse them.
 function _statKey() {
-  return `${_getDataVersion()}|${rating.system()}|${_lightFingerprint(activeMatches())}`;
+  return `${_getDataVersion()}|${rating.system()}|${rating.reductionDateKey()}|${_lightFingerprint(activeMatches())}`;
 }
 
 export function memoStats() {

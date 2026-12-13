@@ -19,12 +19,13 @@ import { fileURLToPath } from "node:url";
 import {
   rating,
   setActiveSystem,
+  setASS3Params,
   scopeFor,
   invalidate,
   SCORING_SYSTEMS,
   NEXT_PARAMS,
 } from "../src/domain/rating-service.js";
-import { labFormDeltas, labFormFull } from "../src/domain/scoring-lab.js";
+import { labEPFull, labFormDeltas, labFormFull } from "../src/domain/scoring-lab.js";
 import { state } from "../src/domain/state.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -265,7 +266,7 @@ for (const sys of SCORING_SYSTEMS) {
         const won = [A1, A2].includes(p) === aWon;
         const pred = won ? stake.players[p].win : stake.players[p].loss;
         const changeOk = Math.abs(after[p] - (before[p] ?? rating.def()) - pred.change) < 1e-9;
-        const ptsOk = sys !== "ep" || pred.pts === raw[p];
+        const ptsOk = !["ep", "ass3"].includes(sys) || pred.pts === raw[p];
         return changeOk && ptsOk;
       });
     };
@@ -307,12 +308,58 @@ for (const sys of SCORING_SYSTEMS) {
       ok("fairgap: balanced up to a team gap of 15, fully stacked from 30", gr.every((x) => Math.abs(x.stack - Math.max(0, Math.min(1, (x.gap - 15) / 15))) < 1e-9));
       ok("fairgap: previous-season ASS (last 40 games) until 10 games in the season, then the season's", gr.every((x) => Object.keys(x.assFrom).every((p) => (x.seasonGames[p] < 10 ? ["previous", "season"] : ["season"]).includes(x.assFrom[p]))));
     }
+  } else if (sys === "ass3") {
+    const m0 = matches[matches.length - 1];
+    const e = rating.entry(m0);
+    const fromWindow = rating.deltas(scopeFor(m0)).get(m0);
+    ok("ass3: entry() and the scored season use identical match points", e && fromWindow && JSON.stringify(e.playerDeltas) === JSON.stringify(fromWindow.playerDeltas));
+    ok("ass3: maturity follows the saved ASS Live setting", rating.maturityGames() === 50);
   } else {
     ok(`${sys}: entry() is null (no EP detail)`, rating.entry(matches[0]) === null);
   }
 }
+console.log("\n\x1b[36m── ASS S3 saved settings ─────────────────────────────────\x1b[0m");
+setASS3Params({});
+setActiveSystem("ass3");
+invalidate();
+{
+  const date = new Date();
+  const today = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  setASS3Params({ reduceRating: true, reductionDays: 60 });
+  ok("ass3: enabled rating reduction keys cached ratings to today's date", rating.reductionDateKey("ass3") === today);
+  ok("ass3: disabled rating reduction does not add a date cache key", rating.reductionDateKey("ass3", {}) === "");
+  setASS3Params({});
+}
+const defaultS3Entry = rating.entry(matches[0], "ass3");
+setASS3Params({ winBase: 140, assRankGate: true, assRankMinGames: 1000, assRankMinGamesCustom: true });
+const configuredS3Entry = rating.entry(matches[0], "ass3");
+const configuredS3Stats = rating.stats(matches, rating.map(matches, "ass3"), "ass3");
+const firstS3Player = (matches[0].scoreA > matches[0].scoreB ? matches[0].teamA : matches[0].teamB)[0];
+ok("ass3: saved live award settings change the match points", defaultS3Entry && configuredS3Entry && defaultS3Entry.playerDeltas[firstS3Player] !== configuredS3Entry.playerDeltas[firstS3Player]);
+ok("ass3: the configured minimum-games gate leaves under-threshold players unranked", configuredS3Stats.length > 0 && configuredS3Stats.every((p) => p.rankEligible === false));
+setASS3Params({ scale: 3, shrinkage: 5 });
+ok("ass3: custom shrinkage and scale feed the points score", rating.scoreFor(100, 5, "ass3") === 30);
+setASS3Params({});
 console.log("\n\x1b[36m── season-priced views (points systems) ──────────────────\x1b[0m");
-for (const sys of ["ep", "fairgap"]) {
+{
+  const params = { gapPoints: true, gapBalanced: 15, gapFull: 30, shrinkage: 50, reduceRating: true, reductionDays: 60 };
+  const mixed = [
+    ...matches.filter((m) => m.date === "2025-03-05"),
+    ...matches.filter((m) => m.date === "2025-06-05"),
+  ];
+  setASS3Params(params);
+  const lab = rating.labSeasonDeltas(mixed, params);
+  const summary = rating.seasonDeltas(mixed, "ass3");
+  ok("ass3: Scoring Lab prices every match like the Summary season board", mixed.every((m) => JSON.stringify(lab.get(m)?.playerDeltas) === JSON.stringify(summary.get(m)?.playerDeltas)));
+  const labFull = labEPFull(lab, params);
+  const summaryFull = rating.seasonFull(mixed, "ass3");
+  ok("ass3: Scoring Lab PTS and score match Summary across seasons", Object.keys(summaryFull).every((p) => labFull[p]?.ep === summaryFull[p].ep && Math.abs(labFull[p].score - summaryFull[p].score) < 1e-9));
+  const reducedMap = rating.map(matches, "ass3");
+  const reducedTimeline = rating.timeline(matches, "ass3");
+  ok("ass3: reduction keeps the latest timeline score equal to the Summary rating", players.every((p) => Math.abs(reducedTimeline.history[p].at(-1).elo - reducedMap[p]) < 1e-9));
+  setASS3Params({});
+}
+for (const sys of ["ep", "ass3", "fairgap"]) {
   setActiveSystem(sys);
   invalidate();
   // A "day" view inside S2 and a cross-season pick.
@@ -326,6 +373,7 @@ for (const sys of ["ep", "fairgap"]) {
   const fd = rating.seasonFull(day);
   ok(`${sys}: a day board adds up those match points`, Object.keys(fd).every((p) => fd[p].ep === day.reduce((t, m) => t + (sd.get(m).playerDeltas[p] || 0), 0)));
 }
+setASS3Params({});
 setActiveSystem("ep");
 
 console.log(
