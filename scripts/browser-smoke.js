@@ -462,8 +462,11 @@ async function main() {
       deadGamesEnabled: document.querySelector('#scoring-lab-box [data-lab-section="ASS calculation"] input[aria-label="Customize initial dead games"]')?.checked,
       deadGames: document.querySelector("#scoring-lab-box #lab-in-assShrinkage")?.value,
       rankGateEnabled: document.querySelector('#scoring-lab-box [data-lab-section="Ranking eligibility"] input[aria-label="Hide rank below minimum games"]')?.checked,
+      rankMinGames: document.querySelector("#scoring-lab-box #lab-in-assRankMinGames")?.value,
+      rankMinGamesDefault: document.querySelector("#scoring-lab-box #lab-in-assRankMinGames")?.closest("label")?.querySelector(".lab-slider-r span:nth-child(2)")?.textContent,
     }))()`);
     assert(updatedDefaults.deadGamesEnabled && updatedDefaults.deadGames === "50" && updatedDefaults.rankGateEnabled, "Legacy default ASS Live settings should migrate to 50 dead games and enabled rank eligibility");
+    assert(updatedDefaults.rankMinGames === "60" && updatedDefaults.rankMinGamesDefault === "default 60", "Minimum games to receive a rank should default to fixed 60, not the player average");
     await evaluate(client, `document.querySelector('#scoring-lab-box [data-lab-section="REDUCING RATING"] summary').click();`);
     await evaluate(client, `document.querySelector('#scoring-lab-box [data-lab-section="REDUCING RATING"] .lab-switch').click();`);
     await waitFor(

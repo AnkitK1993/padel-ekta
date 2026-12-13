@@ -363,11 +363,6 @@ export function labGameCounts(matches) {
   return counts;
 }
 
-export function labAverageGameCount(gameCounts) {
-  const counts = Object.values(gameCounts || {});
-  return counts.length ? Math.round(counts.reduce((sum, count) => sum + count, 0) / counts.length) : 0;
-}
-
 // Form ASS: live ASS points, each match priced inside its own season
 // (`seasonKey`), but the board weights every match by how recent it is —
 // its weight halves every `half` days, counted back from the latest match in
@@ -738,7 +733,7 @@ const ALL_LAB_OPTIONS = [
       "assPointDiff", "assDeadGamesToggle", "assShrinkage", "assRankGate", "assRankMinGames",
       "assReduceRating", "assReduceDays",
     ],
-    desc: "ASS (live), with a continuous combined-ASS gap rule. Up to a 10-point combined-team gap, balanced wins/losses use the balanced point ranges; from a 40-point gap, stronger-team wins pay less and losses cost more, while weaker-team wins pay more and losses cost less. Awards interpolate smoothly between those gaps. Each outcome's min/max sliders set the 4–3 and 4–0 awards. Partners still share points using the partner-split slider. The optional underdog bonus also scales continuously with the ASS gap. Beginner losses get a small points credit until the selected career-game threshold; set the threshold to 0 to disable the beginner bonus. Turn gap-based points off to restore ordinary ASS points; ▲▼ compares this board with the actual ASS leaderboard. Initial dead games are enabled by default at 50 and can be adjusted or turned off. Ranking eligibility is enabled by default, with minimum games defaulting to the average played (60 games by default). Rating reduction halves each match's points for every completed interval of age, measured against today's date. For example, points earned in the last 60 days count fully now, then count half if you play no matches for 60 days; another 60 days halves them again. A 0-day interval means no reduction.",
+    desc: "ASS (live), with a continuous combined-ASS gap rule. Up to a 10-point combined-team gap, balanced wins/losses use the balanced point ranges; from a 40-point gap, stronger-team wins pay less and losses cost more, while weaker-team wins pay more and losses cost less. Awards interpolate smoothly between those gaps. Each outcome's min/max sliders set the 4–3 and 4–0 awards. Partners still share points using the partner-split slider. The optional underdog bonus also scales continuously with the ASS gap. Beginner losses get a small points credit until the selected career-game threshold; set the threshold to 0 to disable the beginner bonus. Turn gap-based points off to restore ordinary ASS points; ▲▼ compares this board with the actual ASS leaderboard. Initial dead games are enabled by default at 50 and can be adjusted or turned off. Ranking eligibility is enabled by default, with the minimum-games threshold set to 60 unless adjusted. Rating reduction halves each match's points for every completed interval of age, measured against today's date. For example, points earned in the last 60 days count fully now, then count half if you play no matches for 60 days; another 60 days halves them again. A 0-day interval means no reduction.",
   },
   {
     id: "custom",

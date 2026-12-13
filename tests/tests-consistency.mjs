@@ -331,7 +331,7 @@ invalidate();
   setASS3Params({});
 }
 const defaultS3Entry = rating.entry(matches[0], "ass3");
-setASS3Params({ winBase: 140, assRankGate: true, assRankMinGames: 1000, assRankMinGamesCustom: true });
+setASS3Params({ winBase: 140, assRankGate: true, assRankMinGames: 1000 });
 const configuredS3Entry = rating.entry(matches[0], "ass3");
 const configuredS3Stats = rating.stats(matches, rating.map(matches, "ass3"), "ass3");
 const firstS3Player = (matches[0].scoreA > matches[0].scoreB ? matches[0].teamA : matches[0].teamB)[0];

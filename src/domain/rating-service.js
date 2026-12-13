@@ -27,7 +27,6 @@ import {
   labEPFull,
   labReduceDeltas,
   labGameCounts,
-  labAverageGameCount,
   labFormDeltas,
   labFormFull,
 } from "./scoring-lab.js";
@@ -293,9 +292,7 @@ function ass3ReducedDeltas(matches, deltas, params = _ass3Params) {
 function ass3RankedStats(rows) {
   if (!_ass3Params.assRankGate) return rows;
   const counts = labGameCounts(activeMatches());
-  const minGames = _ass3Params.assRankMinGamesCustom
-    ? Math.max(0, Number(_ass3Params.assRankMinGames) || 0)
-    : labAverageGameCount(counts);
+  const minGames = Math.max(0, Number(_ass3Params.assRankMinGames) || 0);
   return rows
     .map((row) => ({ ...row, rankEligible: (counts[row.name] || 0) >= minGames }))
     .sort(

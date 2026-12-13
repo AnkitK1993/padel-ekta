@@ -18,7 +18,7 @@ import {
 import { checkDataHealth, formatHealthReport } from "./src/domain/data-health.js";
 import { mergeLocalIntoCloud, mergeRoster } from "./src/domain/sync-merge.js";
 import { analyzePairingOdds } from "./src/domain/pairing-odds.js";
-import { LAB_OPTIONS, LAB_SLIDERS, pointDiffMultiplier, labOption, labEPDeltas, labEPFull, labGameCounts, labAverageGameCount, labMatchupDeltas, labAddGrace, labFormDeltas, labFormFull } from "./src/domain/scoring-lab.js";
+import { LAB_OPTIONS, LAB_SLIDERS, pointDiffMultiplier, labOption, labEPDeltas, labEPFull, labGameCounts, labMatchupDeltas, labAddGrace, labFormDeltas, labFormFull } from "./src/domain/scoring-lab.js";
 import { applyUndo, newLogId } from "./src/domain/audit.js";
 import {
   SUPERADMIN_EMAIL,
@@ -12210,6 +12210,8 @@ let _labCustom = (() => {
       const v = Number(saved[s.key]);
       if (Number.isFinite(v)) d[s.key] = Math.min(s.max, Math.max(s.min, v));
     });
+    if (!_labRankMinGamesCustom)
+      d.assRankMinGames = LAB_SLIDERS.find((s) => s.key === "assRankMinGames").def;
   } catch (e) {
     noteError("app:_labCustom", e);
   }
@@ -12227,10 +12229,7 @@ const _labParams = (opt) => ({
   ),
 });
 function _syncASS3Params() {
-  const changed = setASS3Params({
-    ..._labParams(labOption("live")),
-    assRankMinGamesCustom: _labRankMinGamesCustom,
-  });
+  const changed = setASS3Params({ ..._labParams(labOption("live")) });
   if (!changed) return;
   _invalidateStatsMemo();
   _dataVersion++;
@@ -12558,12 +12557,6 @@ function _scoringLabInner() {
   const opt = labOption(_labId);
   const matches = _labMatches;
   const rankGameCounts = labGameCounts(activeMatches());
-  const rankMinSlider = LAB_SLIDERS.find((s) => s.key === "assRankMinGames");
-  const rankMinGamesDefault = Math.min(
-    rankMinSlider.max,
-    Math.max(rankMinSlider.min, labAverageGameCount(rankGameCounts) || rankMinSlider.def),
-  );
-  if (!_labRankMinGamesCustom) _labCustom.assRankMinGames = rankMinGamesDefault;
   const { activeId, opts } = _seasonPillOptions();
   const seasonLbl = activeId === "all" ? "All seasons" : opts.find((o) => o.id === activeId)?.label || "Season";
   const scope = `${seasonLbl} · ${_analyticsDateFilterLabel(viewState.anaDateFilter || "all", viewState.anaDateFrom || "", viewState.anaDateTo || "")} · ${matches.length} match${matches.length === 1 ? "" : "es"}`;
@@ -12576,7 +12569,7 @@ function _scoringLabInner() {
           <input type="checkbox" class="lab-switch"${_labCustom[s.key] ? " checked" : ""} onchange="_labSlide('${s.key}', this.checked ? 1 : 0)" aria-label="${escHtml(s.label)}"></label>`
       : `<label class="lab-slider"><span class="lab-slider-l">${escHtml(s.label)} <b id="lab-sv-${s.key}">${_labCustom[s.key]}</b></span>
           <input id="lab-in-${s.key}" type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${_labCustom[s.key]}" oninput="_labSlide('${s.key}', this.value)" aria-label="${escHtml(s.label)}">
-          <span class="lab-slider-r"><span>${s.min}</span><span>default ${s.key === "assRankMinGames" ? rankMinGamesDefault : s.def}</span><span>${s.max}</span></span></label>`;
+          <span class="lab-slider-r"><span>${s.min}</span><span>default ${s.def}</span><span>${s.max}</span></span></label>`;
   const liveSliderSections = (() => {
     const groups = new Map();
     sliderDefs.forEach((s) => {

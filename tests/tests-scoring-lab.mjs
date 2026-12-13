@@ -3,7 +3,7 @@
 // exactly, so the lab's "ASS (live)" option is always the Summary tab's board.
 // Run: node tests/tests-scoring-lab.mjs
 import { computeMatchEPDeltas, computeEPFull } from "../src/domain/ep.js";
-import { assGapPointAward, labEPDeltas, labEPFull, labReduceDeltas, labGameCounts, labAverageGameCount, labWinPct, labOption, LAB_OPTIONS, LAB_FORM_OPTION, LAB_SLIDERS, labAddGrace, labMatchupDeltas, matchupPoints, matchupMargin, labFormDeltas, labFormFull, pointDiffMultiplier } from "../src/domain/scoring-lab.js";
+import { assGapPointAward, labEPDeltas, labEPFull, labReduceDeltas, labGameCounts, labWinPct, labOption, LAB_OPTIONS, LAB_FORM_OPTION, LAB_SLIDERS, labAddGrace, labMatchupDeltas, matchupPoints, matchupMargin, labFormDeltas, labFormFull, pointDiffMultiplier } from "../src/domain/scoring-lab.js";
 
 let pass = 0,
   fail = 0;
@@ -47,7 +47,6 @@ const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
   const allCounts = labGameCounts([seasonOne, seasonTwo]);
   const seasonCounts = labGameCounts([seasonTwo]);
   ok("rank-game counts can use career history for all seasons or only the selected season", allCounts.A === 2 && allCounts.B === 2 && seasonCounts.A === 1 && seasonCounts.B === 1 && seasonCounts.C === 1);
-  ok("dynamic minimum rank games defaults to the rounded player average", labAverageGameCount({ A: 30, B: 60, C: 90 }) === 60);
 }
 
 {
