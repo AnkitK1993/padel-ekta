@@ -40,6 +40,21 @@ export const LAB_EP_DEFAULTS = {
   rankShrinkage: null, // score-only override (null = same as shrinkage)
   scale: 2, // the headline number is scale × points ÷ (games + shrinkage)
   pointDiffBonus: false,
+  gapPoints: false,
+  gapBalanced: 10,
+  gapFull: 40,
+  balancedWinMin: 100,
+  balancedWinMax: 120,
+  balancedLossMin: 10,
+  balancedLossMax: 20,
+  strongerWinMin: 50,
+  strongerWinMax: 60,
+  strongerLossMin: 30,
+  strongerLossMax: 40,
+  weakerWinMin: 130,
+  weakerWinMax: 150,
+  weakerLossMin: 0,
+  weakerLossMax: 10,
   splitMax: 0.12, // teammate re-split toward the lower-rated partner, max share
   splitGapScale: 20,
   // "window": who's favoured is learned only from the matches being scored;
@@ -67,6 +82,27 @@ export const LAB_EP_DEFAULTS = {
 
 const byDate = (a, b) => (a.date || "").localeCompare(b.date || "");
 
+export function assGapPointAward(role, won, margin, gap, params = {}) {
+  const P = { ...LAB_EP_DEFAULTS, ...params };
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const stack =
+    P.gapFull > P.gapBalanced
+      ? clamp((gap - P.gapBalanced) / (P.gapFull - P.gapBalanced))
+      : gap > P.gapBalanced
+        ? 1
+        : 0;
+  const outcome = won ? "Win" : "Loss";
+  const range = (teamRole) => {
+    const key = `${teamRole}${outcome}`;
+    const low = Math.min(P[`${key}Min`], P[`${key}Max`]);
+    const high = Math.max(P[`${key}Min`], P[`${key}Max`]);
+    return low + (high - low) * clamp(margin);
+  };
+  const balanced = range("balanced");
+  const rolePoints = role === "balanced" ? balanced : balanced + stack * (range(role) - balanced);
+  return Math.round(won ? rolePoints : -rolePoints);
+}
+
 // Map(match -> { playerDeltas, dA, dB, expA, breakdown }) for `matches`,
 // walking `career` (all history) to keep strength and career game counts warm.
 export function labEPDeltas(matches, career = null, params = {}) {
@@ -78,7 +114,10 @@ export function labEPDeltas(matches, career = null, params = {}) {
   const epTot = {};
   const epGames = {};
   const map = new Map();
-  const baseRating = (p) => (epTot[p] || 0) / ((epGames[p] || 0) + P.shrinkage);
+  const baseRating = (p) => {
+    const denominator = (epGames[p] || 0) + P.shrinkage;
+    return denominator > 0 ? (epTot[p] || 0) / denominator : 0;
+  };
 
   // Early-season fix: each player's ASS over their last earlyPrevGames games
   // before the window, and the rating it stands for.
@@ -144,7 +183,11 @@ export function labEPDeltas(matches, career = null, params = {}) {
         team.reduce((sum, p) => sum + P.scale * rating(p), 0) / team.length;
       const teamAssA = currentTeamAss(teamA);
       const teamAssB = currentTeamAss(teamB);
-      const pointDiffGap = Math.abs(teamAssA - teamAssB);
+      const combinedAss = (team) =>
+        team.reduce((sum, p) => sum + P.scale * rating(p), 0);
+      const combinedAssA = combinedAss(teamA);
+      const combinedAssB = combinedAss(teamB);
+      const pointDiffGap = Math.abs(combinedAssA - combinedAssB);
       const pointDiffA =
         P.pointDiffBonus && aWon && teamAssA < teamAssB
           ? pointDiffMultiplier(pointDiffGap)
@@ -155,16 +198,21 @@ export function labEPDeltas(matches, career = null, params = {}) {
           : 1;
       const winScore = Math.max(m.scoreA, m.scoreB, 1);
       const normMargin = Math.min(1, Math.abs(m.scoreA - m.scoreB) / winScore);
+      const matchMargin = matchupMargin(m);
       const shutout = Math.min(m.scoreA, m.scoreB) === 0 ? P.shutout : 1;
       const winQ = (1 - P.marginW / 2 + P.marginW * normMargin) * shutout;
       const lossQ = (1 + P.marginW / 2 - P.marginW * normMargin) / shutout;
+      const roleA = combinedAssA === combinedAssB ? "balanced" : combinedAssA > combinedAssB ? "stronger" : "weaker";
+      const roleB = combinedAssA === combinedAssB ? "balanced" : combinedAssB > combinedAssA ? "stronger" : "weaker";
       const breakdown = {};
-      const award = (p, teamP, won, pointDiffFactor) => {
+      const award = (p, teamP, won, pointDiffFactor, role) => {
         const games = careerGames[p];
         const mat = P.maturity > 0 ? Math.min(1, games / P.maturity) : 1;
         const vet = games >= P.maturity;
         let raw;
-        if (won) {
+        if (P.gapPoints) {
+          raw = assGapPointAward(role, won, matchMargin, pointDiffGap, P);
+        } else if (won) {
           raw =
             P.winMode === "classic"
               ? Math.round(P.winBase * (0.5 + (1 - teamP)) * winQ)
@@ -198,12 +246,14 @@ export function labEPDeltas(matches, career = null, params = {}) {
           pointDiffGap,
           pointDiffFactor: won ? pointDiffFactor : 1,
           pointDiffBonus: raw - baseRaw,
+          gapRole: P.gapPoints ? role : null,
+          combinedAssGap: pointDiffGap,
         };
         return raw;
       };
       const playerDeltas = {};
-      teamA.forEach((p) => (playerDeltas[p] = award(p, expA, aWon, pointDiffA)));
-      teamB.forEach((p) => (playerDeltas[p] = award(p, 1 - expA, !aWon, pointDiffB)));
+      teamA.forEach((p) => (playerDeltas[p] = award(p, expA, aWon, pointDiffA, roleA)));
+      teamB.forEach((p) => (playerDeltas[p] = award(p, 1 - expA, !aWon, pointDiffB, roleB)));
 
       if (P.splitMax > 0)
         [teamA, teamB].forEach((team) => {
@@ -630,8 +680,15 @@ const ALL_LAB_OPTIONS = [
     label: "ASS (live)",
     kind: "ep",
     params: {},
-    sliders: ["assSplit", "assMaturity", "assEarly", "assEarlyGames", "assEarlyPrev", "assPointDiff"],
-    desc: "Exactly what the Summary tab shows today (with the sliders at their defaults — move them to see the board with a different partner split, newcomer line or the early-season fix; ▲▼ then compare against the real board). Early-season fix (off by default): the hidden rating that decides who's favoured starts everyone level each season, so the first days are judged near 50–50 — when on, a player's ASS over their last games before the season (default 25) decides their strength and their partner split until they've played the chosen number of games this season (default 10). A win pays about 100: up to 20% more for beating a stronger side, less for a weaker one, and more for a bigger margin (a shutout earns a little extra). Until a player's 50th career game a loss still pays a small credit; after that a loss costs up to 25 — more when their team was the favourite. Who was favoured is judged only on the matches in this view. Partners' points are nudged (up to 12%) toward the lower-rated partner. Score = 2 × points ÷ (games + 10), so a handful of games can't top the board. Optional ASS point-difference bonus: when enabled, an underdog win earns up to 20% extra according to the pre-match average ASS gap between the teams.",
+    sliders: [
+      "assSplit", "assMaturity", "assEarly", "assEarlyGames", "assEarlyPrev",
+      "assGapPoints", "assGapBalanced", "assGapFull",
+      "assBalancedWinMin", "assBalancedWinMax", "assBalancedLossMin", "assBalancedLossMax",
+      "assStrongWinMin", "assStrongWinMax", "assStrongLossMin", "assStrongLossMax",
+      "assWeakWinMin", "assWeakWinMax", "assWeakLossMin", "assWeakLossMax",
+      "assPointDiff", "assDeadGamesToggle", "assShrinkage", "assRankGate", "assRankMinGames",
+    ],
+    desc: "ASS (live), with a continuous combined-ASS gap rule. Up to a 10-point combined-team gap, balanced wins/losses use the balanced point ranges; from a 40-point gap, stronger-team wins pay less and losses cost more, while weaker-team wins pay more and losses cost less. Awards interpolate smoothly between those gaps. Each outcome's min/max sliders set the 4–3 and 4–0 awards. Partners still share points using the partner-split slider. The optional underdog bonus also scales continuously with the ASS gap. Turn gap-based points off to restore ordinary ASS points; ▲▼ compares this board with the actual ASS leaderboard. Customize initial dead games (default 10) to change the ASS calculation. Optionally hide ranks until a player reaches the selected career-game threshold (default 60).",
   },
   {
     id: "custom",
@@ -729,7 +786,26 @@ export const LAB_SLIDERS = [
   { key: "assEarlyGames", live: true, param: "earlyGames", label: "Previous-season ASS until season game", min: 0, max: 30, step: 1, def: 10 },
   { key: "assEarlyPrev", live: true, param: "earlyPrevGames", label: "Previous-season games used", min: 10, max: 100, step: 5, def: 25 },
   { key: "assMaturity", live: true, param: "maturity", label: "Veteran from career game", min: 0, max: 50, step: 1, def: 50 },
-  { key: "assPointDiff", live: true, group: "Point difference", param: "pointDiffBonus", label: "Bonus for underdog win", toggle: true, min: 0, max: 1, step: 1, def: 0 },
+  { key: "assGapPoints", live: true, group: "Combined ASS gap points", param: "gapPoints", label: "Use continuous gap-based points", toggle: true, min: 0, max: 1, step: 1, def: 1 },
+  { key: "assGapBalanced", live: true, rangePair: "assGapBand", rangeSide: "min", group: "Combined ASS gap points", param: "gapBalanced", label: "Balanced up to combined-team gap", min: 0, max: 40, step: 1, def: 10, showIf: { key: "assGapPoints", is: 1 } },
+  { key: "assGapFull", live: true, rangePair: "assGapBand", rangeSide: "max", group: "Combined ASS gap points", param: "gapFull", label: "Fully stacked from combined-team gap", min: 1, max: 80, step: 1, def: 40, showIf: { key: "assGapPoints", is: 1 } },
+  { key: "assBalancedWinMin", live: true, rangePair: "balancedWin", rangeSide: "min", group: "Balanced match points", param: "balancedWinMin", label: "Balanced win at 4–3", min: 0, max: 200, step: 1, def: 100, showIf: { key: "assGapPoints", is: 1 } },
+  { key: "assBalancedWinMax", live: true, rangePair: "balancedWin", rangeSide: "max", group: "Balanced match points", param: "balancedWinMax", label: "Balanced win at 4–0", min: 0, max: 200, step: 1, def: 120, showIf: { key: "assGapPoints", is: 1 } },
+  { key: "assBalancedLossMin", live: true, rangePair: "balancedLoss", rangeSide: "min", group: "Balanced match points", param: "balancedLossMin", label: "Balanced loss at 4–3", min: 0, max: 200, step: 1, def: 10, showIf: { key: "assGapPoints", is: 1 } },
+  { key: "assBalancedLossMax", live: true, rangePair: "balancedLoss", rangeSide: "max", group: "Balanced match points", param: "balancedLossMax", label: "Balanced loss at 4–0", min: 0, max: 200, step: 1, def: 20, showIf: { key: "assGapPoints", is: 1 } },
+  { key: "assStrongWinMin", live: true, rangePair: "strongerWin", rangeSide: "min", group: "Stronger team points (gap 40+)", param: "strongerWinMin", label: "Stronger win at 4–3", min: 0, max: 200, step: 1, def: 50, showIf: { key: "assGapPoints", is: 1 } },
+  { key: "assStrongWinMax", live: true, rangePair: "strongerWin", rangeSide: "max", group: "Stronger team points (gap 40+)", param: "strongerWinMax", label: "Stronger win at 4–0", min: 0, max: 200, step: 1, def: 60, showIf: { key: "assGapPoints", is: 1 } },
+  { key: "assStrongLossMin", live: true, rangePair: "strongerLoss", rangeSide: "min", group: "Stronger team points (gap 40+)", param: "strongerLossMin", label: "Stronger loss at 4–3", min: 0, max: 200, step: 1, def: 30, showIf: { key: "assGapPoints", is: 1 } },
+  { key: "assStrongLossMax", live: true, rangePair: "strongerLoss", rangeSide: "max", group: "Stronger team points (gap 40+)", param: "strongerLossMax", label: "Stronger loss at 4–0", min: 0, max: 200, step: 1, def: 40, showIf: { key: "assGapPoints", is: 1 } },
+  { key: "assWeakWinMin", live: true, rangePair: "weakerWin", rangeSide: "min", group: "Weaker team points (gap 40+)", param: "weakerWinMin", label: "Weaker win at 4–3", min: 0, max: 200, step: 1, def: 130, showIf: { key: "assGapPoints", is: 1 } },
+  { key: "assWeakWinMax", live: true, rangePair: "weakerWin", rangeSide: "max", group: "Weaker team points (gap 40+)", param: "weakerWinMax", label: "Weaker win at 4–0", min: 0, max: 200, step: 1, def: 150, showIf: { key: "assGapPoints", is: 1 } },
+  { key: "assWeakLossMin", live: true, rangePair: "weakerLoss", rangeSide: "min", group: "Weaker team points (gap 40+)", param: "weakerLossMin", label: "Weaker loss at 4–3", min: 0, max: 200, step: 1, def: 0, showIf: { key: "assGapPoints", is: 1 } },
+  { key: "assWeakLossMax", live: true, rangePair: "weakerLoss", rangeSide: "max", group: "Weaker team points (gap 40+)", param: "weakerLossMax", label: "Weaker loss at 4–0", min: 0, max: 200, step: 1, def: 10, showIf: { key: "assGapPoints", is: 1 } },
+  { key: "assPointDiff", live: true, group: "Point difference bonus", param: "pointDiffBonus", label: "Bonus for underdog win", toggle: true, min: 0, max: 1, step: 1, def: 0 },
+  { key: "assDeadGamesToggle", live: true, group: "ASS calculation", label: "Customize initial dead games", toggle: true, min: 0, max: 1, step: 1, def: 0 },
+  { key: "assShrinkage", live: true, group: "ASS calculation", param: "shrinkage", label: "Initial dead games", min: 0, max: 50, step: 1, def: 10, showIf: { key: "assDeadGamesToggle", is: 1 } },
+  { key: "assRankGate", live: true, label: "Hide rank below minimum games", toggle: true, min: 0, max: 1, step: 1, def: 0 },
+  { key: "assRankMinGames", live: true, label: "Minimum career games to receive a rank", min: 1, max: 200, step: 1, def: 60, showIf: { key: "assRankGate", is: 1 } },
   { key: "earlyCareer", label: "Early-season fix", toggle: true, min: 0, max: 1, step: 1, def: 1 },
   { key: "earlyGames", label: "Previous-season ASS until season game", min: 0, max: 30, step: 1, def: 10 },
   { key: "earlyPrevGames", label: "Previous-season games used", min: 10, max: 100, step: 5, def: 25 },

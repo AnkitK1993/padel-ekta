@@ -17,7 +17,7 @@ import {
 import { checkDataHealth, formatHealthReport } from "./src/domain/data-health.js";
 import { mergeLocalIntoCloud, mergeRoster } from "./src/domain/sync-merge.js";
 import { analyzePairingOdds } from "./src/domain/pairing-odds.js";
-import { LAB_OPTIONS, LAB_SLIDERS, POINT_DIFF_GAP_CAP, POINT_DIFF_MAX_BONUS, pointDiffMultiplier, labOption, labEPDeltas, labEPFull, labMatchupDeltas, labAddGrace, labFormDeltas, labFormFull } from "./src/domain/scoring-lab.js";
+import { LAB_OPTIONS, LAB_SLIDERS, pointDiffMultiplier, labOption, labEPDeltas, labEPFull, labMatchupDeltas, labAddGrace, labFormDeltas, labFormFull } from "./src/domain/scoring-lab.js";
 import { applyUndo, newLogId } from "./src/domain/audit.js";
 import {
   SUPERADMIN_EMAIL,
@@ -889,12 +889,11 @@ let _homeRenderedVersion = -1,
   _homeRenderedFilter = "";
 let _compactRenderedVersion = -1,
   _compactRenderedFilter = "";
-// Summary-tab scoring SYSTEM — "ep" (default, shown as "ASS") or "next"
-// ("NEXT SEASON": ASS points on a board that follows current form). FAIR ASS,
+// Summary-tab scoring SYSTEM — ASS ("ep"). FAIR ASS,
 // FAIR ASS GAP, Glicko-2 / OpenSkill / Fair Share still exist in the rating
 // service but are no longer offered. SR bands, defaults
 // and printed forms all live in src/domain/rating-service.js.
-const SCORING_PICKABLE = ["ep", "next"];
+const SCORING_PICKABLE = ["ep"];
 const _srFnForSystem = (system, ratingMap) => rating.srFn(ratingMap, system);
 // The active system lives in the rating service (one copy, so no screen can
 // hold a different one); this block only restores the saved choice.
@@ -902,8 +901,7 @@ try {
   const _storedSys = localStorage.getItem("padel_scoring_system");
   // ASS CLASSIC ("ass") was retired: a device still set to it moves to the
   // default, and the retired season-format preference is dropped.
-  // Only ASS and NEXT SEASON are offered now; a device left on any other
-  // system moves back to ASS.
+  // Only ASS is offered here; a device left on another system moves back to ASS.
   // FAIR ASS / FAIR ASS GAP left the picker: a device on either falls back to
   // ASS (the line below drops any choice no longer offered).
   if (_storedSys && SCORING_PICKABLE.includes(_storedSys)) setActiveSystem(_storedSys);
@@ -9561,9 +9559,9 @@ function _cmpSetWindow(slot, mode) {
 }
 
 // ── SCORING PICKER (Summary tab badge) ──────────────────────
-// Tapping #summary-mode-badge opens a sheet listing the scoring SYSTEMS. ASS
-// (Earned Points) is the league's system; the others are kept for comparison
-// behind "Advanced".
+// Tapping #summary-mode-badge opens the scoring sheet. ASS (Earned Points) is
+// the only system offered here; other engines remain available for comparison
+// in the Scoring Lab.
 const SCORING_SYSTEM_BLURBS = {
   glicko2: "Chess.com/Lichess's algorithm: a rating plus a confidence band that narrows the more you play.",
   openskill: "An open alternative to Xbox's TrueSkill, built for team games — tracks a skill estimate and how sure it is per player.",
@@ -12193,7 +12191,7 @@ const _labParams = (opt) => ({
   ...Object.fromEntries(
     _labSliderKeys(opt)
       .map((k) => LAB_SLIDERS.find((x) => x.key === k))
-      .filter((s) => s && !s.fp)
+      .filter((s) => s && !s.fp && _labSliderShown(s))
       .map((s) => [s.param || s.key, _labCustom[s.key] * (s.paramScale ?? 1)]),
   ),
 });
@@ -12224,6 +12222,12 @@ function _labRun(opt, matches) {
   const key = _labKey(opt);
   if (_labCache.has(key)) return _labCache.get(key);
   const career = _ratingCareerMatches();
+  const careerGames = {};
+  career.forEach((m) =>
+    [...(m.teamA || []), ...(m.teamB || [])].forEach((p) => {
+      careerGames[p] = (careerGames[p] || 0) + 1;
+    }),
+  );
   let full, deltas = null, totalOf = () => null, totalLabel = "", fmt = (v) => v.toFixed(2);
   if (opt.kind === "ep") {
     deltas = labEPDeltas(matches, career, { seasonKey: scopeKey, ..._labParams(opt) });
@@ -12300,9 +12304,26 @@ function _labRun(opt, matches) {
   });
   const rows = Object.values(st)
     .filter((r) => full[r.name])
-    .map((r) => ({ ...r, score: full[r.name].score, total: totalOf(r.name) }))
-    .sort((a, b) => b.score - a.score || b.mw - a.mw || b.mp - a.mp || a.name.localeCompare(b.name));
-  rows.forEach((r, i) => (r.rank = i + 1));
+    .map((r) => ({
+      ...r,
+      score: full[r.name].score,
+      total: totalOf(r.name),
+      rankEligible:
+        opt.id !== "live" ||
+        !_labSliderKeys(opt).includes("assRankGate") ||
+        !_labCustom.assRankGate ||
+        (careerGames[r.name] ?? r.mp) >= _labCustom.assRankMinGames,
+    }))
+    .sort(
+      (a, b) =>
+        Number(b.rankEligible) - Number(a.rankEligible) ||
+        b.score - a.score ||
+        b.mw - a.mw ||
+        b.mp - a.mp ||
+        a.name.localeCompare(b.name),
+    );
+  let nextRank = 1;
+  rows.forEach((r) => (r.rank = r.rankEligible ? nextRank++ : null));
   const res = { rows, deltas, totalLabel, fmt, kind: opt.kind };
   _labCache.set(key, res);
   return res;
@@ -12349,6 +12370,18 @@ function _labSlide(key, value) {
   if (!s) return;
   const before = _labCustom[key];
   _labCustom[key] = Math.min(s.max, Math.max(s.min, Number(value) || 0));
+  if (s.rangePair) {
+    const peer = LAB_SLIDERS.find((x) => x.rangePair === s.rangePair && x.key !== key);
+    if (peer) {
+      const currentIsMin = s.rangeSide === "min";
+      if (currentIsMin ? _labCustom[key] > _labCustom[peer.key] : _labCustom[key] < _labCustom[peer.key])
+        _labCustom[peer.key] = _labCustom[key];
+      const peerInput = document.getElementById(`lab-in-${peer.key}`);
+      if (peerInput) peerInput.value = String(_labCustom[peer.key]);
+      const peerOutput = document.getElementById(`lab-sv-${peer.key}`);
+      if (peerOutput) peerOutput.textContent = String(_labCustom[peer.key]);
+    }
+  }
   // Flipping Form ASS's points switch moves the shared sliders to the other
   // kind's defaults — unless they were changed from this kind's defaults.
   if (key === "fGap" && before !== _labCustom[key]) {
@@ -12359,9 +12392,9 @@ function _labSlide(key, value) {
     });
   }
   // A toggle that shows or hides other sliders redraws the panel.
-  if (s.toggle && LAB_SLIDERS.some((x) => x.showIf?.key === key || (key === "fGap" && x.defGap != null))) {
+  if (s.toggle && (key === "assPointDiff" || LAB_SLIDERS.some((x) => x.showIf?.key === key || (key === "fGap" && x.defGap != null)))) {
     try {
-      localStorage.setItem("padel_lab_custom", JSON.stringify({ ..._labCustom, v: 6 }));
+      localStorage.setItem("padel_lab_custom", JSON.stringify({ ..._labCustom, v: 7 }));
     } catch (e) {
       noteError("app:_labSlide", e);
     }
@@ -12371,7 +12404,7 @@ function _labSlide(key, value) {
   const out = document.getElementById(`lab-sv-${key}`);
   if (out) out.textContent = s.toggle ? (_labCustom[key] ? "On" : "Off") : _labCustom[key];
   try {
-    localStorage.setItem("padel_lab_custom", JSON.stringify({ ..._labCustom, v: 6 }));
+    localStorage.setItem("padel_lab_custom", JSON.stringify({ ..._labCustom, v: 7 }));
   } catch (e) {
     noteError("app:_labSlide", e);
   }
@@ -12381,7 +12414,7 @@ function _labSlide(key, value) {
     if (!box) return;
     const fresh = document.createElement("div");
     fresh.innerHTML = _scoringLabInner();
-    ["lab-custom-desc", "scoring-lab-results"].forEach((id) => {
+    ["lab-custom-desc", "lab-gap-points-desc", "scoring-lab-results"].forEach((id) => {
       const now = box.querySelector(`#${id}`);
       const next = fresh.querySelector(`#${id}`);
       if (now && next) now.replaceWith(next);
@@ -12429,23 +12462,30 @@ function _labGapTable() {
     `<tr><td>${label}</td><td class="tp">+${Math.round(sw)}</td><td class="tn">${sl || 0}</td><td class="tp">+${Math.round(ww)}</td></tr>`;
   return `<table class="lab-pts"><thead><tr><th>4–3, TEAM GAP</th><th>STRONGER WINS</th><th>STRONGER LOSES</th><th>WEAKER WINS</th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table><div class="lab-pts-n">A 4–0 win adds 20 to these. Losses run from 0 / −20 (balanced) to −30 / −40 for the stronger team when fully stacked; the weaker team never loses more than a balanced loss. Partner split up to ${_labCustom.splitCap}% (${Math.round((_labCustom.splitCap / 20) * 100) / 100}% per ASS point between partners).</div>`;
 }
+function _labGapPointExamples() {
+  const range = (prefix, outcome) =>
+    `${_labCustom[`ass${prefix}${outcome}Min`]}–${_labCustom[`ass${prefix}${outcome}Max`]}`;
+  const rows = [
+    `<tr><td>Balanced (gap ≤ ${_labCustom.assGapBalanced})</td><td class="tp">+${range("Balanced", "Win")}</td><td class="tn">−${range("Balanced", "Loss")}</td></tr>`,
+    `<tr><td>Stronger side (gap ≥ ${_labCustom.assGapFull})</td><td class="tp">+${range("Strong", "Win")}</td><td class="tn">−${range("Strong", "Loss")}</td></tr>`,
+    `<tr><td>Weaker side (gap ≥ ${_labCustom.assGapFull})</td><td class="tp">+${range("Weak", "Win")}</td><td class="tn">−${range("Weak", "Loss")}</td></tr>`,
+  ].join("");
+  return `<div style="font-size:9px;color:var(--muted);margin-top:8px;line-height:1.5"><b style="color:var(--fg)">Continuous combined-ASS gap points</b> use the difference between the teams' combined pre-match ASS. Awards interpolate smoothly from the balanced ranges to the stronger/weaker ranges between the two gap sliders, so each 1-point change adjusts the award. The first number in each range is for 4–3; the second is for 4–0.</div>
+    <table class="lab-pts"><thead><tr><th>TEAM ROLE</th><th>WIN</th><th>LOSS</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
 function _labPointDiffExamples() {
-  const examples = [[75, 85], [65, 85], [56, 85], [55, 85], [45, 85]];
-  const rows = examples
-    .map(([underdogAss, opponentAss]) => {
-      const gap = opponentAss - underdogAss;
-      const factor = pointDiffMultiplier(gap);
-      return `<tr><td>${underdogAss} vs ${opponentAss} (gap ${gap})</td><td>+${((factor - 1) * 100).toFixed(1)}%</td><td>${Math.round(100 * factor)} points</td></tr>`;
-    })
-    .join("");
-  return `<div style="font-size:9px;color:var(--muted);margin-top:8px;line-height:1.5"><b style="color:var(--fg)">ASS point-difference bonus</b> applies only when the lower-average-ASS team wins. It compares each team's average ASS before the match, adds up to ${Math.round(POINT_DIFF_MAX_BONUS * 100)}% linearly, and caps the bonus at a ${POINT_DIFF_GAP_CAP}-point gap. It multiplies the existing win award before the partner split; it does not change losses. Examples below assume a 100-point win award before this bonus.</div>
-    <table class="lab-pts"><thead><tr><th>UNDERDOG / OPPONENT AVG ASS</th><th>BONUS</th><th>AWARD</th></tr></thead><tbody>${rows}</tbody></table>`;
+  const examples = [0, 1, 2, 10, 20, 30].map((gap) => {
+    const pct = ((pointDiffMultiplier(gap) - 1) * 100).toFixed(2);
+    return `<tr><td>${gap}</td><td>+${pct}%</td><td>${Math.round(100 * pointDiffMultiplier(gap))}</td></tr>`;
+  });
+  return `<div style="font-size:9px;color:var(--muted);margin-top:8px;line-height:1.5"><b style="color:var(--fg)">Underdog-win bonus</b> is continuously proportional to the pre-match ASS gap: each 1-point increase changes the bonus by about 0.67 percentage points, up to 20% at a 30-point gap. It applies only when enabled and the lower-rated team wins.</div>
+    <table class="lab-pts"><thead><tr><th>COMBINED ASS GAP</th><th>BONUS</th><th>100-POINT WIN</th></tr></thead><tbody>${examples.join("")}</tbody></table>`;
 }
 function _labSlidersReset() {
   const keys = _labSliderKeys(labOption(_labId));
   LAB_SLIDERS.filter((s) => keys.includes(s.key)).forEach((s) => (_labCustom[s.key] = s.def));
   try {
-    localStorage.setItem("padel_lab_custom", JSON.stringify({ ..._labCustom, v: 6 }));
+    localStorage.setItem("padel_lab_custom", JSON.stringify({ ..._labCustom, v: 7 }));
   } catch (e) {
     noteError("app:_labSlidersReset", e);
   }
@@ -12466,7 +12506,13 @@ function _scoringLabInner() {
       <button class="ss-chip on lab-pick" onclick="openStripMenu('lab', this)">${escHtml(opt.label)}<span class="ss-chev">▾</span></button>
       <button class="ss-chip ss-chip-icon" onclick="_labStep(1)" aria-label="Next option">›</button>
     </div>
-    <div class="lab-desc"><div class="lab-desc-t">${escHtml(opt.label)}</div>${escHtml(opt.desc)}${opt.id === "live" ? _labPointDiffExamples() : ""}${
+    <div class="lab-desc"><div class="lab-desc-t">${escHtml(opt.label)}</div>${escHtml(opt.desc)}${
+      opt.id === "live" && _labCustom.assGapPoints
+        ? `<div id="lab-gap-points-desc">${_labGapPointExamples()}${_labPointDiffExamples()}</div>`
+        : opt.id === "live" && _labCustom.assPointDiff
+          ? `<div id="lab-gap-points-desc">${_labPointDiffExamples()}</div>`
+          : ""
+    }${
       opt.custom
         ? `<div id="lab-custom-desc">${_labCustomTable()}</div>`
         : opt.id === "gaprule"
@@ -12487,7 +12533,7 @@ function _scoringLabInner() {
                 ? `<label class="lab-slider lab-toggle"><span class="lab-slider-l">${escHtml(s.label)} <b id="lab-sv-${s.key}">${_labCustom[s.key] ? "On" : "Off"}</b></span>
               <input type="checkbox" class="lab-switch"${_labCustom[s.key] ? " checked" : ""} onchange="_labSlide('${s.key}', this.checked ? 1 : 0)" aria-label="${escHtml(s.label)}"></label>`
                 : `<label class="lab-slider"><span class="lab-slider-l">${escHtml(s.label)} <b id="lab-sv-${s.key}">${_labCustom[s.key]}</b></span>
-              <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${_labCustom[s.key]}" oninput="_labSlide('${s.key}', this.value)" aria-label="${escHtml(s.label)}">
+              <input id="lab-in-${s.key}" type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${_labCustom[s.key]}" oninput="_labSlide('${s.key}', this.value)" aria-label="${escHtml(s.label)}">
               <span class="lab-slider-r"><span>${s.min}</span><span>default ${s.def}</span><span>${s.max}</span></span></label>`);
             })
             .join("")}<button class="lab-reset" onclick="_labSlidersReset()">Reset to defaults</button></div>`
@@ -12497,7 +12543,10 @@ function _scoringLabInner() {
 
   const res = _labRun(opt, matches);
   const live =
-    opt.id === "live" && _labSliderKeys(opt).every((k) => _labCustom[k] === LAB_SLIDERS.find((s) => s.key === k)?.def)
+    opt.id === "live" &&
+    !_labCustom.assGapPoints &&
+    !_labCustom.assRankGate &&
+    _labSliderKeys(opt).every((k) => _labCustom[k] === LAB_SLIDERS.find((s) => s.key === k)?.def)
       ? null
       : opt.kind === "grace"
         ? _labRun({ ...opt, id: "grace0", sliders: [], gracePts: 0 }, matches)
@@ -12508,9 +12557,9 @@ function _scoringLabInner() {
   const body = res.rows
     .map((p) => {
       const rc = p.rank === 1 ? "rg" : p.rank === 2 ? "rs" : p.rank === 3 ? "rb2" : "";
-      const ri = p.rank === 1 ? "🥇" : p.rank === 2 ? "🥈" : p.rank === 3 ? "🥉" : `<span class="rn">${p.rank}</span>`;
+      const ri = p.rank == null ? '<span class="rn" aria-label="Not ranked">—</span>' : p.rank === 1 ? "🥇" : p.rank === 2 ? "🥈" : p.rank === 3 ? "🥉" : `<span class="rn">${p.rank}</span>`;
       let badge = "";
-      if (liveRank && liveRank[p.name]) {
+      if (liveRank && liveRank[p.name] && p.rank != null) {
         const d = liveRank[p.name] - p.rank;
         if (d > 0) badge = `<span class="wk-rank-delta wk-up" title="vs live ASS">▲${d}</span>`;
         else if (d < 0) badge = `<span class="wk-rank-delta wk-down" title="vs live ASS">▼${-d}</span>`;
@@ -12523,7 +12572,7 @@ function _scoringLabInner() {
     })
     .join("");
   const table = `<div class="cmp-scroll lab-table"><table class="cmp"><thead><tr><th>#</th><th>PLAYER</th><th data-col="mp">MP</th><th data-col="record">W–L</th><th data-col="winPct">W%</th><th data-col="gw">GW</th><th data-col="gl">GL</th><th data-col="gamePct">G%</th><th data-col="conf">${res.totalLabel}</th><th data-col="ass">SCORE</th></tr></thead><tbody>${body}</tbody></table></div>
-    <div class="lab-note">${live ? (opt.kind === "grace" ? `▲▼ = places gained / lost against the same ${escHtml(rating.label())} board without grace marks. ` : "▲▼ = places gained / lost against the live ASS board. ") : ""}Tap a player to list only their matches.</div>`;
+    <div class="lab-note">${live ? (opt.kind === "grace" ? `▲▼ = places gained / lost against the same ${escHtml(rating.label())} board without grace marks. ` : "▲▼ = places gained / lost against the live ASS board. ") : ""}${opt.id === "live" && _labCustom.assRankGate ? `— = not ranked until ${_labCustom.assRankMinGames} career games. ` : ""}Tap a player to list only their matches.</div>`;
 
   // Matches, newest first, with every player's points.
   const list = [...matches].filter((m) => !_labPlayerSel || [...(m.teamA || []), ...(m.teamB || [])].includes(_labPlayerSel)).reverse();
@@ -12577,7 +12626,8 @@ function _scoringLabInner() {
           const role = b.vet ? `veteran (${b.careerGames} games)` : `newcomer (${b.careerGames} games)`;
           const split = b.shift ? ` · split ${b.shift > 0 ? "+" : ""}${b.shift}` : "";
           const pointDiff = b.pointDiffBonus ? ` · ASS gap bonus +${b.pointDiffBonus} (${((b.pointDiffFactor - 1) * 100).toFixed(1)}% on ${b.pointDiffGap.toFixed(1)} gap)` : "";
-          return `<div><b>${escHtml(p)}</b> ${b.won ? "won" : "lost"} · ${role} · team win chance ${Math.round(100 * b.teamP)}%${e.oddsFrom === "ass" ? " (from team ASS)" : ""} · ${b.raw > 0 ? "+" : ""}${b.raw}${pointDiff}${split}${e.grace?.player === p ? ` · grace +${e.grace.pts}` : ""} = <b>${e.playerDeltas[p] > 0 ? "+" : ""}${e.playerDeltas[p]}</b></div>`;
+          const gapRole = b.gapRole ? ` · ${b.gapRole} team, combined ASS gap ${b.combinedAssGap.toFixed(1)}` : "";
+          return `<div><b>${escHtml(p)}</b> ${b.won ? "won" : "lost"} · ${role} · team win chance ${Math.round(100 * b.teamP)}%${e.oddsFrom === "ass" ? " (from team ASS)" : ""}${gapRole} · ${b.raw > 0 ? "+" : ""}${b.raw}${pointDiff}${split}${e.grace?.player === p ? ` · grace +${e.grace.pts}` : ""} = <b>${e.playerDeltas[p] > 0 ? "+" : ""}${e.playerDeltas[p]}</b></div>`;
         };
         detail = `<div class="lab-detail">${[...(m.teamA || []), ...(m.teamB || [])].map(line).join("")}</div>`;
       }

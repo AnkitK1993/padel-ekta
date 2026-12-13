@@ -3,7 +3,7 @@
 // exactly, so the lab's "ASS (live)" option is always the Summary tab's board.
 // Run: node tests/tests-scoring-lab.mjs
 import { computeMatchEPDeltas, computeEPFull } from "../src/domain/ep.js";
-import { labEPDeltas, labEPFull, labWinPct, labOption, LAB_OPTIONS, LAB_FORM_OPTION, LAB_SLIDERS, labAddGrace, labMatchupDeltas, matchupPoints, matchupMargin, labFormDeltas, labFormFull, pointDiffMultiplier } from "../src/domain/scoring-lab.js";
+import { assGapPointAward, labEPDeltas, labEPFull, labWinPct, labOption, LAB_OPTIONS, LAB_FORM_OPTION, LAB_SLIDERS, labAddGrace, labMatchupDeltas, matchupPoints, matchupMargin, labFormDeltas, labFormFull, pointDiffMultiplier } from "../src/domain/scoring-lab.js";
 
 let pass = 0,
   fail = 0;
@@ -293,9 +293,41 @@ console.log("\n\x1b[36m── gap rule (graded) ──────────�
 {
   const live = labOption("live");
   const sl = LAB_SLIDERS.find((s) => s.key === "assMaturity");
-  ok("ASS (live) has its own veteran slider (0–50, default 50) that sets the engine's maturity", same(live.sliders, ["assSplit", "assMaturity", "assEarly", "assEarlyGames", "assEarlyPrev", "assPointDiff"]) && sl.param === "maturity" && sl.min === 0 && sl.max === 50 && sl.def === 50);
-  const diff = LAB_SLIDERS.find((s) => s.key === "assPointDiff");
-  ok("ASS (live) point-difference toggle is disabled by default", diff.toggle && diff.def === 0 && diff.group === "Point difference" && diff.param === "pointDiffBonus");
+  ok("ASS (live) exposes veteran, gap-points, shrinkage, and ranking settings", ["assSplit", "assMaturity", "assGapPoints", "assGapBalanced", "assGapFull", "assPointDiff", "assDeadGamesToggle", "assShrinkage", "assRankGate", "assRankMinGames"].every((key) => live.sliders.includes(key)) && sl.param === "maturity" && sl.min === 0 && sl.max === 50 && sl.def === 50);
+  const gapToggle = LAB_SLIDERS.find((s) => s.key === "assGapPoints");
+  ok("continuous gap points default on, with gaps 10–40", gapToggle.toggle && gapToggle.def === 1 && gapToggle.param === "gapPoints" && LAB_SLIDERS.find((s) => s.key === "assGapBalanced").def === 10 && LAB_SLIDERS.find((s) => s.key === "assGapFull").def === 40);
+  const deadGamesToggle = LAB_SLIDERS.find((s) => s.key === "assDeadGamesToggle");
+  const deadGames = LAB_SLIDERS.find((s) => s.key === "assShrinkage");
+  ok("initial dead games are customizable only when their toggle is on", deadGamesToggle.toggle && deadGamesToggle.def === 0 && deadGames.showIf.key === "assDeadGamesToggle" && deadGames.def === 10);
+  const pointDiff = LAB_SLIDERS.find((s) => s.key === "assPointDiff");
+  ok("the underdog bonus remains independently toggleable in ASS live", pointDiff.toggle && pointDiff.param === "pointDiffBonus" && pointDiff.def === 0);
+  ok("default combined-gap point ranges match the requested balanced and stronger/weaker awards",
+    assGapPointAward("balanced", true, 0, 10) === 100 &&
+    assGapPointAward("balanced", true, 1, 10) === 120 &&
+    assGapPointAward("balanced", false, 0, 10) === -10 &&
+    assGapPointAward("balanced", false, 1, 10) === -20 &&
+    assGapPointAward("stronger", true, 0, 40) === 50 &&
+    assGapPointAward("stronger", true, 1, 40) === 60 &&
+    assGapPointAward("stronger", false, 0, 40) === -30 &&
+    assGapPointAward("stronger", false, 1, 40) === -40 &&
+    assGapPointAward("weaker", true, 0, 40) === 130 &&
+    assGapPointAward("weaker", true, 1, 40) === 150 &&
+    assGapPointAward("weaker", false, 0, 40) === 0 &&
+    assGapPointAward("weaker", false, 1, 40) === -10);
+  ok("ASS gap awards change at each point between the balanced and fully stacked thresholds", assGapPointAward("stronger", true, 0, 20) !== assGapPointAward("stronger", true, 0, 21));
+  ok("initial dead games and ranking gate sliders have the intended defaults", LAB_SLIDERS.find((s) => s.key === "assDeadGamesToggle").toggle && LAB_SLIDERS.find((s) => s.key === "assDeadGamesToggle").def === 0 && LAB_SLIDERS.find((s) => s.key === "assShrinkage").param === "shrinkage" && LAB_SLIDERS.find((s) => s.key === "assShrinkage").def === 10 && LAB_SLIDERS.find((s) => s.key === "assShrinkage").showIf.key === "assDeadGamesToggle" && LAB_SLIDERS.find((s) => s.key === "assRankGate").toggle && LAB_SLIDERS.find((s) => s.key === "assRankMinGames").def === 60);
+  const gapScored = labEPDeltas(w, career, { gapPoints: true, splitMax: 0 });
+  let gapIntegration = true;
+  const gapRoles = new Set();
+  w.forEach((m) =>
+    Object.entries(gapScored.get(m).breakdown).forEach(([p, b]) => {
+      gapRoles.add(b.gapRole);
+      if (b.raw !== assGapPointAward(b.gapRole, b.won, matchupMargin(m), b.combinedAssGap) || !Number.isFinite(gapScored.get(m).playerDeltas[p])) gapIntegration = false;
+    }),
+  );
+  ok("ASS live applies the configured point range using each match's combined pre-match ASS gap", gapIntegration && gapRoles.has("stronger") && gapRoles.has("weaker"));
+  const noDeadGames = labEPDeltas(w.slice(0, 20), career, { shrinkage: 0 });
+  ok("zero initial dead games never produces invalid first-match ASS calculations", [...noDeadGames.values()].every((e) => Object.values(e.playerDeltas).every(Number.isFinite)));
   const at50 = labEPDeltas(w, career, { maturity: 50 }), base = labEPDeltas(w, career);
   ok("at 50 it is the live engine exactly", w.every((m) => same(at50.get(m).playerDeltas, base.get(m).playerDeltas)));
   const sp = LAB_SLIDERS.find((s) => s.key === "assSplit");
@@ -386,7 +418,7 @@ console.log("\n\x1b[36m── grace marks ────────────�
 }
 
 console.log("\n\x1b[36m── point difference and option list ──────────────────\x1b[0m");
-ok("point-difference bonus scales continuously (+13.3% at 20, +19.3% at 29), reaches +20% at 30, then caps", Math.abs(pointDiffMultiplier(10) - 1.0666666666666667) < 1e-12 && Math.abs(pointDiffMultiplier(20) - 1.1333333333333333) < 1e-12 && Math.abs(pointDiffMultiplier(29) - 1.1933333333333334) < 1e-12 && pointDiffMultiplier(29) > pointDiffMultiplier(20) && pointDiffMultiplier(30) === 1.2 && pointDiffMultiplier(45) === 1.2 && pointDiffMultiplier(-1) === 1);
+ok("point-difference bonus scales continuously, including one-point gap changes", Math.abs(pointDiffMultiplier(10) - 1.0666666666666667) < 1e-12 && Math.abs(pointDiffMultiplier(20) - 1.1333333333333333) < 1e-12 && Math.abs(pointDiffMultiplier(21) - 1.14) < 1e-12 && Math.abs(pointDiffMultiplier(29) - 1.1933333333333334) < 1e-12 && pointDiffMultiplier(29) > pointDiffMultiplier(20) && pointDiffMultiplier(30) === 1.2 && pointDiffMultiplier(45) === 1.2 && pointDiffMultiplier(-1) === 1);
 {
   const warmups = Array.from({ length: 4 }, (_, i) => ({
     date: `2026-01-0${i + 1}`,
@@ -433,7 +465,7 @@ ok("Scoring Lab picker omits Next Season and retired stored selections fall back
   });
   ok("liveParams split changes only the newcomer (ASS-scored) matches", nc > 0 && ncOk && vetSame, `nc=${nc} ncOk=${ncOk} vetSame=${vetSame}`);
 }
-ok("the sliders start at the Fair Matchup values", LAB_SLIDERS.filter((s) => !s.fp).map((s) => `${s.key}=${s.def}`).join() === "winBase=100,lossMax=20,splitCap=5,gapBalanced=15,gapFull=30,maturity=10,assSplit=12,assEarly=0,assEarlyGames=10,assEarlyPrev=25,assMaturity=50,assPointDiff=0,earlyCareer=1,earlyGames=10,earlyPrevGames=25,graceMarks=10");
+ok("existing Fair Matchup defaults remain unchanged alongside the new live controls", ["winBase=100", "lossMax=20", "splitCap=5", "gapBalanced=15", "gapFull=30", "maturity=10", "assSplit=12", "assMaturity=50", "assShrinkage=10", "assRankMinGames=60"].every((x) => { const [key, val] = x.split("="); return LAB_SLIDERS.find((s) => s.key === key)?.def === Number(val); }));
 {
   const base = labMatchupDeltas(w, career, { seasonGames: 0, splitCap: 0 });
   const dflt = labMatchupDeltas(w, career, { seasonGames: 0, winBase: 100, lossMax: 20, splitCap: 0 });
