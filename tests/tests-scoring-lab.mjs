@@ -337,7 +337,7 @@ console.log("\n\x1b[36m── gap rule (graded) ──────────�
   ok("continuous gap points default on, with gaps 10–40", gapToggle.toggle && gapToggle.def === 1 && gapToggle.param === "gapPoints" && LAB_SLIDERS.find((s) => s.key === "assGapBalanced").def === 10 && LAB_SLIDERS.find((s) => s.key === "assGapFull").def === 40);
   const deadGamesToggle = LAB_SLIDERS.find((s) => s.key === "assDeadGamesToggle");
   const deadGames = LAB_SLIDERS.find((s) => s.key === "assShrinkage");
-  ok("initial dead games are customizable only when their toggle is on", deadGamesToggle.toggle && deadGamesToggle.def === 0 && deadGames.showIf.key === "assDeadGamesToggle" && deadGames.def === 10);
+  ok("initial dead games default on at 50 and can be turned off", deadGamesToggle.toggle && deadGamesToggle.def === 1 && deadGames.showIf.key === "assDeadGamesToggle" && deadGames.def === 50);
   const reduceToggle = LAB_SLIDERS.find((s) => s.key === "assReduceRating");
   const reduceDays = LAB_SLIDERS.find((s) => s.key === "assReduceDays");
   ok("rating reduction defaults off and halves at a configurable 0–120 day interval", reduceToggle.def === 0 && reduceDays.def === 60 && reduceDays.min === 0 && reduceDays.max === 120 && reduceDays.showIf.key === "assReduceRating");
@@ -357,7 +357,7 @@ console.log("\n\x1b[36m── gap rule (graded) ──────────�
     assGapPointAward("weaker", false, 0, 40) === 0 &&
     assGapPointAward("weaker", false, 1, 40) === -10);
   ok("ASS gap awards change at each point between the balanced and fully stacked thresholds", assGapPointAward("stronger", true, 0, 20) !== assGapPointAward("stronger", true, 0, 21));
-  ok("initial dead games and ranking gate sliders have the intended defaults", LAB_SLIDERS.find((s) => s.key === "assDeadGamesToggle").toggle && LAB_SLIDERS.find((s) => s.key === "assDeadGamesToggle").def === 0 && LAB_SLIDERS.find((s) => s.key === "assShrinkage").param === "shrinkage" && LAB_SLIDERS.find((s) => s.key === "assShrinkage").def === 10 && LAB_SLIDERS.find((s) => s.key === "assShrinkage").showIf.key === "assDeadGamesToggle" && LAB_SLIDERS.find((s) => s.key === "assRankGate").toggle && LAB_SLIDERS.find((s) => s.key === "assRankMinGames").def === 60);
+  ok("initial dead games default to 50 and ranking eligibility defaults on at 60 games", LAB_SLIDERS.find((s) => s.key === "assDeadGamesToggle").toggle && LAB_SLIDERS.find((s) => s.key === "assDeadGamesToggle").def === 1 && LAB_SLIDERS.find((s) => s.key === "assShrinkage").param === "shrinkage" && LAB_SLIDERS.find((s) => s.key === "assShrinkage").def === 50 && LAB_SLIDERS.find((s) => s.key === "assShrinkage").showIf.key === "assDeadGamesToggle" && LAB_SLIDERS.find((s) => s.key === "assRankGate").toggle && LAB_SLIDERS.find((s) => s.key === "assRankGate").def === 1 && LAB_SLIDERS.find((s) => s.key === "assRankMinGames").def === 60);
   const gapScored = labEPDeltas(w, career, { gapPoints: true, splitMax: 0 });
   let gapIntegration = true;
   const gapRoles = new Set();
@@ -511,7 +511,7 @@ ok("Scoring Lab picker omits Next Season and retired stored selections fall back
   });
   ok("liveParams split changes only the newcomer (ASS-scored) matches", nc > 0 && ncOk && vetSame, `nc=${nc} ncOk=${ncOk} vetSame=${vetSame}`);
 }
-ok("existing Fair Matchup defaults remain unchanged alongside the new live controls", ["winBase=100", "lossMax=20", "splitCap=5", "gapBalanced=15", "gapFull=30", "maturity=10", "assSplit=12", "assMaturity=50", "assShrinkage=10", "assRankMinGames=60"].every((x) => { const [key, val] = x.split("="); return LAB_SLIDERS.find((s) => s.key === key)?.def === Number(val); }));
+ok("existing Fair Matchup defaults remain unchanged alongside the new live controls", ["winBase=100", "lossMax=20", "splitCap=5", "gapBalanced=15", "gapFull=30", "maturity=10", "assSplit=12", "assMaturity=50", "assShrinkage=50", "assRankMinGames=60"].every((x) => { const [key, val] = x.split("="); return LAB_SLIDERS.find((s) => s.key === key)?.def === Number(val); }));
 {
   const base = labMatchupDeltas(w, career, { seasonGames: 0, splitCap: 0 });
   const dflt = labMatchupDeltas(w, career, { seasonGames: 0, winBase: 100, lossMax: 20, splitCap: 0 });

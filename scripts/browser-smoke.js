@@ -332,6 +332,14 @@ async function main() {
         window.addEventListener("error", e => window.__smokeErrors.push(e.message));
         window.addEventListener("unhandledrejection", e => window.__smokeErrors.push(String(e.reason)));
         localStorage.setItem("padel_forced_offline", "1");
+        localStorage.setItem("padel_lab_custom", JSON.stringify({
+          assDeadGamesToggle: 0,
+          assShrinkage: 10,
+          assRankGate: 0,
+          assRankMinGames: 60,
+          assRankMinGamesCustom: false,
+          v: 9
+        }));
         localStorage.setItem("padel_cache_v5", JSON.stringify({
           ts: Date.now(),
           matches: ${JSON.stringify(SEED_MATCHES)},
@@ -450,6 +458,12 @@ async function main() {
     })()`);
     assert(collapsedLabSections.count > 0 && collapsedLabSections.allCollapsed, "ASS Live slider sections should start collapsed");
     assert(collapsedLabSections.reducing, "Expected the REDUCING RATING section");
+    const updatedDefaults = await evaluate(client, `(() => ({
+      deadGamesEnabled: document.querySelector('#scoring-lab-box [data-lab-section="ASS calculation"] input[aria-label="Customize initial dead games"]')?.checked,
+      deadGames: document.querySelector("#scoring-lab-box #lab-in-assShrinkage")?.value,
+      rankGateEnabled: document.querySelector('#scoring-lab-box [data-lab-section="Ranking eligibility"] input[aria-label="Hide rank below minimum games"]')?.checked,
+    }))()`);
+    assert(updatedDefaults.deadGamesEnabled && updatedDefaults.deadGames === "50" && updatedDefaults.rankGateEnabled, "Legacy default ASS Live settings should migrate to 50 dead games and enabled rank eligibility");
     await evaluate(client, `document.querySelector('#scoring-lab-box [data-lab-section="REDUCING RATING"] summary').click();`);
     await evaluate(client, `document.querySelector('#scoring-lab-box [data-lab-section="REDUCING RATING"] .lab-switch').click();`);
     await waitFor(

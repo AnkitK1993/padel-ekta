@@ -12198,6 +12198,14 @@ let _labCustom = (() => {
     if (!(saved.v >= 4)) delete saved.earlyCareer; // the early-season fix now starts on
     if (!(saved.v >= 5)) ["splitCap", "maturity", "earlyPrevGames"].forEach((k) => delete saved[k]); // new FAIR ASS GAP defaults
     if (!(saved.v >= 6)) ["fSplit", "fOpp", "fVetLoss", "fMargin"].forEach((k) => delete saved[k]); // Next Season's tuned defaults
+    if (!(saved.v >= 10)) {
+      if (Number(saved.assDeadGamesToggle) === 0 && Number(saved.assShrinkage) === 10) {
+        saved.assDeadGamesToggle = 1;
+        saved.assShrinkage = 50;
+      }
+      if (Number(saved.assRankGate) === 0 && Number(saved.assRankMinGames) === 60)
+        saved.assRankGate = 1;
+    }
     LAB_SLIDERS.forEach((s) => {
       const v = Number(saved[s.key]);
       if (Number.isFinite(v)) d[s.key] = Math.min(s.max, Math.max(s.min, v));
@@ -12441,7 +12449,7 @@ function _labSlide(key, value) {
   // A toggle that shows or hides other sliders redraws the panel.
   if (s.toggle && (key === "assPointDiff" || LAB_SLIDERS.some((x) => x.showIf?.key === key || (key === "fGap" && x.defGap != null)))) {
     try {
-      localStorage.setItem("padel_lab_custom", JSON.stringify({ ..._labCustom, assRankMinGamesCustom: _labRankMinGamesCustom, v: 9 }));
+      localStorage.setItem("padel_lab_custom", JSON.stringify({ ..._labCustom, assRankMinGamesCustom: _labRankMinGamesCustom, v: 10 }));
     } catch (e) {
       noteError("app:_labSlide", e);
     }
@@ -12452,7 +12460,7 @@ function _labSlide(key, value) {
   const out = document.getElementById(`lab-sv-${key}`);
   if (out) out.textContent = s.toggle ? (_labCustom[key] ? "On" : "Off") : _labCustom[key];
   try {
-    localStorage.setItem("padel_lab_custom", JSON.stringify({ ..._labCustom, assRankMinGamesCustom: _labRankMinGamesCustom, v: 9 }));
+    localStorage.setItem("padel_lab_custom", JSON.stringify({ ..._labCustom, assRankMinGamesCustom: _labRankMinGamesCustom, v: 10 }));
   } catch (e) {
     noteError("app:_labSlide", e);
   }
@@ -12535,7 +12543,7 @@ function _labSlidersReset() {
   LAB_SLIDERS.filter((s) => keys.includes(s.key)).forEach((s) => (_labCustom[s.key] = s.def));
   if (keys.includes("assRankMinGames")) _labRankMinGamesCustom = false;
   try {
-    localStorage.setItem("padel_lab_custom", JSON.stringify({ ..._labCustom, assRankMinGamesCustom: _labRankMinGamesCustom, v: 9 }));
+    localStorage.setItem("padel_lab_custom", JSON.stringify({ ..._labCustom, assRankMinGamesCustom: _labRankMinGamesCustom, v: 10 }));
   } catch (e) {
     noteError("app:_labSlidersReset", e);
   }
