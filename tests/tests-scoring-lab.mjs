@@ -3,7 +3,7 @@
 // exactly, so the lab's "ASS (live)" option is always the Summary tab's board.
 // Run: node tests/tests-scoring-lab.mjs
 import { computeMatchEPDeltas, computeEPFull } from "../src/domain/ep.js";
-import { assGapPointAward, labEPDeltas, labEPFull, labReduceDeltas, labGameCounts, labRatingPositionRoles, labWinPct, labOption, LAB_OPTIONS, LAB_FORM_OPTION, LAB_SLIDERS, labAddGrace, labMatchupDeltas, matchupPoints, matchupMargin, labFormDeltas, labFormFull, pointDiffMultiplier } from "../src/domain/scoring-lab.js";
+import { DEFAULT_TOP_RANK_CUTOFF, assGapPointAward, labEPDeltas, labEPFull, labReduceDeltas, labGameCounts, labRatingPositionRoles, labWinPct, labOption, LAB_OPTIONS, LAB_FORM_OPTION, LAB_SLIDERS, labAddGrace, labMatchupDeltas, matchupPoints, matchupMargin, labFormDeltas, labFormFull, pointDiffMultiplier } from "../src/domain/scoring-lab.js";
 
 let pass = 0,
   fail = 0;
@@ -43,10 +43,28 @@ const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 
 {
   const ratings = { T1: 100, T2: 90, T3: 80, T4: 70, L1: 60, L2: 50, L3: 40, L4: 30 };
-  const evenSplit = labRatingPositionRoles(ratings, ["T1", "L1"], ["T2", "L2"]);
-  const threeTop = labRatingPositionRoles(ratings, ["T1", "T2"], ["T3", "L1"]);
+  const evenSplit = labRatingPositionRoles(ratings, ["T1", "L1"], ["T2", "L2"], 4);
+  const threeTop = labRatingPositionRoles(ratings, ["T1", "T2"], ["T3", "L1"], 4);
   ok("rank-position matchup is balanced when top-half players split evenly across teams", evenSplit.topCountA === 1 && evenSplit.topCountB === 1 && evenSplit.roleA === "balanced" && evenSplit.roleB === "balanced");
   ok("team with fewer top-half players is weaker in a three-top/one-lower matchup", threeTop.topCountA === 2 && threeTop.topCountB === 1 && threeTop.roleA === "stronger" && threeTop.roleB === "weaker");
+}
+
+{
+  const ratings = Object.fromEntries(
+    Array.from({ length: 16 }, (_, i) => [`P${i + 1}`, 100 - i]),
+  );
+  const match = [["P8", "P10"], ["P9", "P11"]];
+  const allFourTopNine = labRatingPositionRoles(
+    ratings,
+    ["P5", "P6"],
+    ["P7", "P8"],
+  );
+  const defaultCutoff = labRatingPositionRoles(ratings, ...match);
+  const customCutoff = labRatingPositionRoles(ratings, ...match, 8);
+  ok("default top-rank cutoff is 9", DEFAULT_TOP_RANK_CUTOFF === 9);
+  ok("a match with all four players in the top 9 stays balanced", allFourTopNine.topCountA === 2 && allFourTopNine.topCountB === 2 && allFourTopNine.roleA === "balanced" && allFourTopNine.roleB === "balanced");
+  ok("the #9 player is included in the default top group, balancing a #8/#10 vs #9/#11 match", defaultCutoff.topCountA === 1 && defaultCutoff.topCountB === 1 && defaultCutoff.roleA === "balanced" && defaultCutoff.roleB === "balanced");
+  ok("a custom cutoff changes the top-group matchup classification", customCutoff.topCountA === 1 && customCutoff.topCountB === 0 && customCutoff.roleA === "stronger" && customCutoff.roleB === "weaker");
 }
 
 {

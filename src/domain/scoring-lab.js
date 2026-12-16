@@ -14,6 +14,7 @@
 
 export const POINT_DIFF_GAP_CAP = 30;
 export const POINT_DIFF_MAX_BONUS = 0.2;
+export const DEFAULT_TOP_RANK_CUTOFF = 9;
 export function pointDiffMultiplier(gap) {
   const fraction = Math.max(0, Math.min(1, gap / POINT_DIFF_GAP_CAP));
   return 1 + fraction * POINT_DIFF_MAX_BONUS;
@@ -209,6 +210,7 @@ export function labEPDeltas(matches, career = null, params = {}) {
         Object.fromEntries(Object.keys(careerGames).map((player) => [player, rating(player)])),
         teamA,
         teamB,
+        m.topRankCutoff ?? DEFAULT_TOP_RANK_CUTOFF,
       );
       const breakdown = {};
       const award = (p, teamP, won, pointDiffFactor, role) => {
@@ -372,12 +374,22 @@ export function labGameCounts(matches) {
   return counts;
 }
 
-export function labRatingPositionRoles(ratings, teamA, teamB) {
+export function labRatingPositionRoles(
+  ratings,
+  teamA,
+  teamB,
+  topRankCutoff = DEFAULT_TOP_RANK_CUTOFF,
+) {
   const ranked = Object.entries(ratings || {}).sort(
     ([nameA, ratingA], [nameB, ratingB]) =>
       ratingB - ratingA || nameA.localeCompare(nameB, undefined, { sensitivity: "base" }),
   );
-  const topHalfCount = Math.ceil(ranked.length / 2);
+  const topHalfCount = Math.min(
+    ranked.length,
+    Number.isInteger(topRankCutoff) && topRankCutoff > 0
+      ? topRankCutoff
+      : DEFAULT_TOP_RANK_CUTOFF,
+  );
   const topHalf = new Set(ranked.slice(0, topHalfCount).map(([name]) => name));
   const topCountA = teamA.filter((name) => topHalf.has(name)).length;
   const topCountB = teamB.filter((name) => topHalf.has(name)).length;
