@@ -114,6 +114,8 @@ import {
   setAnaHideEmpty,
   getRankDeltaDays,
   setRankDeltaDays,
+  getTopRankCutoff,
+  setTopRankCutoff,
   getFontScale,
   setFontScale,
   FONT_SCALE_MIN,
@@ -2013,6 +2015,8 @@ function updateAdminUI(user) {
   updateSeasonHamburgerUI();
   const scToggle = document.getElementById("screenshotChoiceToggle");
   if (scToggle) scToggle.checked = getScreenshotAsk();
+  const topRankCutoff = document.getElementById("topRankCutoffInput");
+  if (topRankCutoff) topRankCutoff.value = String(getTopRankCutoff(DEFAULT_TOP_RANK_CUTOFF));
   const rdSel = document.getElementById("rankDeltaDaysSel");
   if (rdSel) rdSel.value = String(getRankDeltaDays());
   const _al = resolveAnimLevel();
@@ -4199,6 +4203,19 @@ function renderNamesTable() {
 
 function setScreenshotChoiceSetting(val) {
   setScreenshotAsk(val);
+}
+
+function setTopRankCutoffSetting(val) {
+  const input = document.getElementById("topRankCutoffInput");
+  const n = Number(val);
+  if (!Number.isInteger(n) || n < 1) {
+    if (input) input.value = String(getTopRankCutoff(DEFAULT_TOP_RANK_CUTOFF));
+    showToast("Enter a whole number of 1 or higher.", "⚠️");
+    return;
+  }
+  setTopRankCutoff(n);
+  _syncASS3Params();
+  renderCompact();
 }
 
 function setRankDeltaWindow(days) {
@@ -7540,8 +7557,6 @@ function editMatchByIndex(i, btn) {
     </div>
     <div class="mei-section-lbl">NOTE <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></div>
     <input id="edit-note" type="text" class="mei-input" style="width:100%;margin-bottom:10px" placeholder="e.g. rainy day, semifinals…" value="${escHtml(m.note || "")}">
-    <div class="mei-section-lbl">TOP-RANK CUTOFF <span style="font-weight:400;text-transform:none;letter-spacing:0">(ranks 1–N count as top)</span></div>
-    <input id="edit-top-rank-cutoff" type="number" inputmode="numeric" min="1" step="1" class="mei-input" style="width:100%;margin-bottom:10px" value="${m.topRankCutoff ?? DEFAULT_TOP_RANK_CUTOFF}">
     <div id="edit-match-err" style="color:var(--red);font-size:12px;margin-bottom:6px;display:none"></div>
     <div class="mei-actions">
       <button class="mei-cancel" onclick="closeMatchEdit()">Cancel</button>
@@ -7611,8 +7626,6 @@ function openEditMatch(idx) {
       </div>
       <div class="mei-section-lbl">NOTE <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></div>
       <input id="edit-note" type="text" class="mei-input" style="width:100%;margin-bottom:10px" placeholder="e.g. rainy day, semifinals…" value="${escHtml(m.note || "")}">
-      <div class="mei-section-lbl">TOP-RANK CUTOFF <span style="font-weight:400;text-transform:none;letter-spacing:0">(ranks 1–N count as top)</span></div>
-      <input id="edit-top-rank-cutoff" type="number" inputmode="numeric" min="1" step="1" class="mei-input" style="width:100%;margin-bottom:10px" value="${m.topRankCutoff ?? DEFAULT_TOP_RANK_CUTOFF}">
       <div id="edit-match-err" style="color:var(--red);font-size:12px;margin-bottom:6px;display:none"></div>
       <div class="mei-actions">
         <button class="mei-cancel" onclick="closeMatchEdit()">Cancel</button>
@@ -7638,7 +7651,6 @@ function saveMatchEdit(i) {
   const sa = parseInt(document.getElementById("edit-sa")?.value);
   const sb = parseInt(document.getElementById("edit-sb")?.value);
   const note = document.getElementById("edit-note")?.value.trim();
-  const topRankCutoff = Number(document.getElementById("edit-top-rank-cutoff")?.value);
   const errEl = document.getElementById("edit-match-err");
   const show = (msg) => {
     errEl.textContent = msg;
@@ -7647,8 +7659,6 @@ function saveMatchEdit(i) {
   if (!a1 || !b1) return show("Select at least P1 for each team.");
   if (isNaN(sa) || isNaN(sb)) return show("Enter valid scores.");
   if (sa === sb) return show("Scores cannot be equal.");
-  if (!Number.isInteger(topRankCutoff) || topRankCutoff < 1)
-    return show("Top-rank cutoff must be a whole number of 1 or higher.");
   // Enhancement 23: block future-dated match edits
   if (date && date > todayISO())
     return show("Match date cannot be in the future.");
@@ -7668,7 +7678,6 @@ function saveMatchEdit(i) {
   m.teamB = teamB;
   m.scoreA = sa;
   m.scoreB = sb;
-  m.topRankCutoff = topRankCutoff;
   if (note) m.note = note;
   else delete m.note;
   logAdminAction(
@@ -12238,6 +12247,7 @@ let _labCustom = (() => {
 const _labSliderKeys = (opt) => opt.sliders || [];
 const _labParams = (opt) => ({
   ...opt.params,
+  topRankCutoff: getTopRankCutoff(DEFAULT_TOP_RANK_CUTOFF),
   ...Object.fromEntries(
     _labSliderKeys(opt)
       .map((k) => LAB_SLIDERS.find((x) => x.key === k))
@@ -18828,6 +18838,7 @@ Object.assign(window, {
   backupToDrive,
   exportJsonFile,
   setScreenshotChoiceSetting,
+  setTopRankCutoffSetting,
   setRankDeltaWindow,
   setAnimLevel,
   adjustFontScale,

@@ -22,6 +22,7 @@ const K = {
   screenshot: "screenshot_ask_choice",
   hideEmpty: "padel_ana_hide_empty",
   fontScale: "padel_font_scale",
+  topRankCutoff: "padel_top_rank_cutoff",
 };
 
 const _is1 = (key) => localStorage.getItem(key) === "1";
@@ -111,4 +112,15 @@ export function getRankDeltaDays() {
 }
 export function setRankDeltaDays(v) {
   localStorage.setItem("padel_rank_delta_days", String(Math.max(1, parseInt(v, 10))));
+}
+
+// ── Match border: number of highest-ranked players counted as top ──
+export function getTopRankCutoff(defaultValue = 9) {
+  const v = parseInt(localStorage.getItem(K.topRankCutoff), 10);
+  return Number.isInteger(v) && v > 0 ? v : defaultValue;
+}
+export function setTopRankCutoff(v) {
+  const n = parseInt(v, 10);
+  if (!Number.isInteger(n) || n < 1) throw new Error("Top-rank cutoff must be a whole number of 1 or higher.");
+  localStorage.setItem(K.topRankCutoff, String(n));
 }

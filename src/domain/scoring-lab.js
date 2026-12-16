@@ -210,7 +210,7 @@ export function labEPDeltas(matches, career = null, params = {}) {
         Object.fromEntries(Object.keys(careerGames).map((player) => [player, rating(player)])),
         teamA,
         teamB,
-        m.topRankCutoff ?? DEFAULT_TOP_RANK_CUTOFF,
+        P.topRankCutoff ?? DEFAULT_TOP_RANK_CUTOFF,
       );
       const breakdown = {};
       const award = (p, teamP, won, pointDiffFactor, role) => {

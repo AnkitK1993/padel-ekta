@@ -966,6 +966,25 @@ Puneet - Pun, PK
                   <span class="mng-toggle-slider"></span>
                 </label>
               </div>
+              <div class="mng-setting-row" style="margin-top: 10px; align-items: center">
+                <label class="mng-setting-label" for="topRankCutoffInput">
+                  🟥 Matches Played — red border top-rank cutoff
+                  <span class="hint" style="display:block; margin-top:2px">
+                    Ranks 1–N count as top when marking the stronger team.
+                  </span>
+                </label>
+                <input
+                  id="topRankCutoffInput"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  step="1"
+                  class="mei-input"
+                  style="width: 72px; flex-shrink: 0; text-align: center"
+                  onchange="setTopRankCutoffSetting(this.value)"
+                  aria-label="Matches Played red border top-rank cutoff"
+                />
+              </div>
               <button
                 id="remove-cache-btn"
                 class="btn-s"
