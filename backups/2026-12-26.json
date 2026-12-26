@@ -1,5 +1,5 @@
 {
- "exportedAt": "2026-10-25T23:30:25.228Z",
+ "exportedAt": "2026-12-26T01:40:23.043Z",
  "format": "ekta-padel-backup",
  "matches": [
   {
@@ -6597,6 +6597,20 @@
    ]
   },
   {
+   "date": "2026-09-19",
+   "id": "mmu9f5unoepu90u",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Parthiv",
+    "Shetty"
+   ],
+   "teamB": [
+    "Rahul G",
+    "Hardik"
+   ]
+  },
+  {
    "date": "2026-09-20",
    "id": "mmu96umzdjz4v2s",
    "scoreA": 2,
@@ -6748,20 +6762,6 @@
    "teamB": [
     "Hardik",
     "Shetty"
-   ]
-  },
-  {
-   "date": "2026-09-19",
-   "id": "mmu9f5unoepu90u",
-   "scoreA": 4,
-   "scoreB": 3,
-   "teamA": [
-    "Parthiv",
-    "Shetty"
-   ],
-   "teamB": [
-    "Rahul G",
-    "Hardik"
    ]
   },
   {
@@ -9661,9 +9661,3907 @@
     "Sachin",
     "Tanmay"
    ]
+  },
+  {
+   "date": "2026-10-27",
+   "id": "mmvqa97zjfno1s3",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Tanmay",
+    "Rahul M"
+   ],
+   "teamB": [
+    "Ankit",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-10-27",
+   "id": "mmvqa97zl6wnqwn",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Ayaan",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Ankit",
+    "Rahul M"
+   ]
+  },
+  {
+   "date": "2026-10-27",
+   "id": "mmvqa97zl0cv19l",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Tanmay",
+    "Rahul M"
+   ],
+   "teamB": [
+    "Ayaan",
+    "Ankit"
+   ]
+  },
+  {
+   "date": "2026-10-27",
+   "id": "mmvqa97zlodh35y",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Sachin",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Ayaan",
+    "Rahul M"
+   ]
+  },
+  {
+   "date": "2026-10-28",
+   "id": "mmvrn1emc7icmmp",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Nilesh",
+    "Rahul M"
+   ],
+   "teamB": [
+    "Ankit",
+    "Tejas"
+   ]
+  },
+  {
+   "date": "2026-10-28",
+   "id": "mmvrn1emdditc30",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Rahul M",
+    "Tejas"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-10-28",
+   "id": "mmvrn1emdwwbbol",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Ankit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Rahul M",
+    "Akhil"
+   ]
+  },
+  {
+   "date": "2026-10-28",
+   "id": "mmvrn1emd8t7pq7",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Sachin",
+    "Tejas"
+   ],
+   "teamB": [
+    "Rahul M",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-10-28",
+   "id": "mmvrn1emdn5nqdz",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Ankit",
+    "Tejas"
+   ],
+   "teamB": [
+    "Sachin",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-10-30",
+   "id": "mmvuil6i5ve3fql",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Vinit",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Akhil"
+   ]
+  },
+  {
+   "date": "2026-10-30",
+   "id": "mmvuil6i6iybyuu",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Parthiv",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Vinit",
+    "Akhil"
+   ]
+  },
+  {
+   "date": "2026-11-01",
+   "id": "mmvxm3iuyavfjgt",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Parthiv",
+    "Shetty"
+   ],
+   "teamB": [
+    "Rahul M",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-11-01",
+   "id": "mmvxm3iuz20task",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Rahul M",
+    "Akhil"
+   ],
+   "teamB": [
+    "Puneet",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-01",
+   "id": "mmvxm3iuz94ty29",
+   "scoreA": 3,
+   "scoreB": 4,
+   "teamA": [
+    "Parthiv",
+    "Puneet"
+   ],
+   "teamB": [
+    "Akhil",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-01",
+   "id": "mmvxm3iuzwlvbss",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Parthiv",
+    "Rahul M"
+   ],
+   "teamB": [
+    "Akhil",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-11-01",
+   "id": "mmvxm3iuznimv0u",
+   "scoreA": 3,
+   "scoreB": 4,
+   "teamA": [
+    "Parthiv",
+    "Akhil"
+   ],
+   "teamB": [
+    "Rahul M",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-01",
+   "id": "mmvxm3iuzgkiesk",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Parthiv",
+    "Tejas"
+   ],
+   "teamB": [
+    "Rahul M",
+    "Nilesh"
+   ]
+  },
+  {
+   "date": "2026-11-01",
+   "id": "mmvxm3iuz4kcvim",
+   "scoreA": 2,
+   "scoreB": 4,
+   "teamA": [
+    "Tejas",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Rahul M",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-01",
+   "id": "mmvxm3iuzg883yh",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Rahul M",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Tejas",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-02",
+   "id": "mmvyrf961rfsn32",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Vinit"
+   ]
+  },
+  {
+   "date": "2026-11-02",
+   "id": "mmvyrf961zdasvn",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Nilesh",
+    "Vinit"
+   ],
+   "teamB": [
+    "Sachin",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-11-02",
+   "id": "mmvyrf961bod1yc",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Vinit",
+    "Akshay"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-11-02",
+   "id": "mmvyrf961kq7bar",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Akshay",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-11-02",
+   "id": "mmvyrf961x6o56j",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Ankit",
+    "Puneet"
+   ],
+   "teamB": [
+    "Sachin",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-11-02",
+   "id": "mmvyrf96145uhjg",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Nilesh",
+    "Sachin"
+   ],
+   "teamB": [
+    "Ankit",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-11-03",
+   "id": "mmw08yindi2ydmh",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Ankit",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-11-03",
+   "id": "mmw08yindvskibe",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Parthiv",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Ankit",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-11-03",
+   "id": "mmw08yindtjeq0y",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Rahul G",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Ankit",
+    "Pratik"
+   ]
+  },
+  {
+   "date": "2026-11-03",
+   "id": "mmw08yind85mrpz",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Rahul G",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Ankit",
+    "Pratik"
+   ]
+  },
+  {
+   "date": "2026-11-03",
+   "id": "mmw08zotfh6w39a",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Tanmay",
+    "Vinit"
+   ]
+  },
+  {
+   "date": "2026-11-04",
+   "id": "mmw1qh9qw9om1gg",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Ayaan",
+    "Akhil"
+   ]
+  },
+  {
+   "date": "2026-11-04",
+   "id": "mmw1qh9qwwtjje5",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Akhil"
+   ],
+   "teamB": [
+    "Ayaan",
+    "Tejas"
+   ]
+  },
+  {
+   "date": "2026-11-05",
+   "id": "mmw32n8gpkl3f39",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Vinit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Ankit",
+    "Parthiv"
+   ]
+  },
+  {
+   "date": "2026-11-05",
+   "id": "mmw32n8gq5dlk9a",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Vinit",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-11-05",
+   "id": "mmw32n8gqri5l5s",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Vinit",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-11-05",
+   "id": "mmw32n8gqrygxhq",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Parthiv",
+    "Akshay"
+   ],
+   "teamB": [
+    "Ankit",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-11-05",
+   "id": "mmw32n8gqvkzh3o",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Ankit",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Sachin",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-11-05",
+   "id": "mmw32n8gqtkwkx6",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Nilesh",
+    "Akshay"
+   ],
+   "teamB": [
+    "Tanmay",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-11-05",
+   "id": "mmw32n8gqph2wo1",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ankit",
+    "Akshay"
+   ],
+   "teamB": [
+    "Sachin",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-11-05",
+   "id": "mmw32n8gq0yqrcy",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Akshay",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-11-06",
+   "id": "mmw4ks0n4jlocno",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Akshay",
+    "Ayaan"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-06",
+   "id": "mmw4ks0n5h6mj9r",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Nilesh",
+    "Ayaan"
+   ],
+   "teamB": [
+    "Shetty",
+    "Ankit"
+   ]
+  },
+  {
+   "date": "2026-11-06",
+   "id": "mmw4ks0n55xjr70",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Nilesh",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Ankit",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-11-06",
+   "id": "mmw4ks0n5pe283d",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Ayaan",
+    "Shetty"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-11-06",
+   "id": "mmw4ks0n59q1lzx",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Ayaan"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-06",
+   "id": "mmw4ks0n5m1ed4l",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Ankit",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-11-06",
+   "id": "mmw4ks0n55xh1ux",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Shetty"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-11-07",
+   "id": "mmw5wq8lim01znp",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Parthiv",
+    "Puneet"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-07",
+   "id": "mmw5wq8lii9jm07",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Parthiv",
+    "Shetty"
+   ],
+   "teamB": [
+    "Ankit",
+    "Nilesh"
+   ]
+  },
+  {
+   "date": "2026-11-07",
+   "id": "mmw5wq8lity0a6h",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Parthiv",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Vinit",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-11-07",
+   "id": "mmw5wq8lijqkyko",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Ankit",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Vinit",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-07",
+   "id": "mmw5ww1tzlix32t",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Vinit",
+    "Shetty"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "id": "mmw79kb6kh0zdxf",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Vinit",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Sachin",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "id": "mmw79kb6mb8ngus",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Parthiv"
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "id": "mmw79kb6me3rcbu",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Vinit",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "id": "mmw79kb6m9tt247",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Sachin",
+    "Vinit"
+   ],
+   "teamB": [
+    "Rahul G",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "id": "mmw7a2jkl4ziq1i",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Parthiv",
+    "Sachin"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "id": "mmw7aj2ttobkcdp",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Vinit",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "id": "mmw7ayyu8p1l3zy",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Vinit",
+    "Puneet"
+   ],
+   "teamB": [
+    "Sachin",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-11-10",
+   "id": "mmwa6c355z6hnur",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Vinit"
+   ]
+  },
+  {
+   "date": "2026-11-10",
+   "id": "mmwa6c355avj5bu",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Ankit",
+    "Nilesh"
+   ]
+  },
+  {
+   "date": "2026-11-10",
+   "id": "mmwa6c355a04pap",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Vinit"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-11-10",
+   "id": "mmwa6c355uc04zl",
+   "scoreA": 6,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Ankit",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-11-10",
+   "id": "mmwa6c3554xn01d",
+   "scoreA": 6,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Ankit",
+    "Nilesh"
+   ]
+  },
+  {
+   "date": "2026-11-10",
+   "id": "mmwa6c35569tpj7",
+   "scoreA": 6,
+   "scoreB": 1,
+   "teamA": [
+    "Vinit",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Ankit",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-11-10",
+   "id": "mmwa7bpp79hwxf9",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Ankit",
+    "Nilesh"
+   ]
+  },
+  {
+   "date": "2026-11-11",
+   "id": "mmwbmm32ct4qpxn",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Ankit",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Ayaan",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-11-11",
+   "id": "mmwbmm32doaw81t",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Ayaan",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-11-11",
+   "id": "mmwbmm32dsa3qy9",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ankit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Ayaan",
+    "Nilesh"
+   ]
+  },
+  {
+   "date": "2026-11-11",
+   "id": "mmwbmm32d7uicag",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Rahul G",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Tejas",
+    "Ayaan"
+   ]
+  },
+  {
+   "date": "2026-11-11",
+   "id": "mmwbmm32d9ti60z",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Ankit",
+    "Ayaan"
+   ],
+   "teamB": [
+    "Sachin",
+    "Tejas"
+   ]
+  },
+  {
+   "date": "2026-11-11",
+   "id": "mmwbnmr2ewi8ebg",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Sachin",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Tejas"
+   ]
+  },
+  {
+   "date": "2026-11-12",
+   "id": "mmwd49977tbbbz9",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ankit",
+    "Tejas"
+   ],
+   "teamB": [
+    "Sachin",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-11-12",
+   "id": "mmwd49977gz4vq1",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Tejas"
+   ],
+   "teamB": [
+    "Ankit",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-11-12",
+   "id": "mmwd49977rs096b",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Tejas",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Rahul G",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-12",
+   "id": "mmwd49977o0lsz0",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Tanmay",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-13",
+   "id": "mmwecw9088u6e9h",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Ankit",
+    "Shetty"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-11-13",
+   "id": "mmwedalp4dwpia0",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Puneet"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-11-13",
+   "id": "mmweedi65tdbujc",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Sachin",
+    "Shetty"
+   ],
+   "teamB": [
+    "Ankit",
+    "Sahil"
+   ]
+  },
+  {
+   "date": "2026-11-13",
+   "id": "mmwefpehhgustpy",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Nilesh",
+    "Sachin"
+   ],
+   "teamB": [
+    "Shetty",
+    "Sahil"
+   ]
+  },
+  {
+   "date": "2026-11-13",
+   "id": "mmwefpehhhqnptt",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Ankit",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Rahul G",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-11-13",
+   "id": "mmweg22chvdj6wy",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Sachin",
+    "Sahil"
+   ],
+   "teamB": [
+    "Rahul G",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-13",
+   "id": "mmwehbj1s08njyz",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Sahil"
+   ],
+   "teamB": [
+    "Ankit",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-13",
+   "id": "mmwehcr3ey9slqw",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Puneet"
+   ],
+   "teamB": [
+    "Sachin",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-11-14",
+   "id": "mmwfxgaiu5sqyja",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Shetty",
+    "Sahil"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-11-14",
+   "id": "mmwfxgaiucceoyq",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Puneet"
+   ],
+   "teamB": [
+    "Akhil",
+    "Sahil"
+   ]
+  },
+  {
+   "date": "2026-11-14",
+   "id": "mmwfxgaiu7y2rwy",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Parthiv",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Tanmay",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-14",
+   "id": "mmwfxgaiufwuk35",
+   "scoreA": 6,
+   "scoreB": 2,
+   "teamA": [
+    "Tanmay",
+    "Shetty"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-11-15",
+   "id": "mmwhapny6s6pg1w",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Nilesh",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Sachin",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-11-15",
+   "id": "mmwhapny6vp4u23",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Vinit",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-11-15",
+   "id": "mmwhapny6fe18lt",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Vinit",
+    "Shetty"
+   ],
+   "teamB": [
+    "Sahil",
+    "Parthiv"
+   ]
+  },
+  {
+   "date": "2026-11-15",
+   "id": "mmwhapny6msm92v",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sahil",
+    "Vinit"
+   ],
+   "teamB": [
+    "Shetty",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-11-15",
+   "id": "mmwhapny6minph9",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Sachin",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Sahil",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-11-15",
+   "id": "mmwhbn9o36fqitv",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Akshay",
+    "Vinit"
+   ],
+   "teamB": [
+    "Sachin",
+    "Nilesh"
+   ]
+  },
+  {
+   "date": "2026-11-15",
+   "id": "mmwhborb10v4h5f",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Akshay",
+    "Vinit"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-15",
+   "id": "mmwhdj4drv0apsm",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Akshay",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-15",
+   "id": "mmwhzppjqbvxdj0",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Akshay",
+    "Shetty"
+   ],
+   "teamB": [
+    "Sachin",
+    "Nilesh"
+   ]
+  },
+  {
+   "date": "2026-11-15",
+   "id": "mmwi0o6mj2l31el",
+   "scoreA": 6,
+   "scoreB": 4,
+   "teamA": [
+    "Sachin",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Sahil",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-16",
+   "id": "mmwirho99g1masp",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Puneet"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-11-16",
+   "id": "mmwirho99524iom",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-11-16",
+   "id": "mmwirho9923y1c5",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Vinit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Ankit",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-11-16",
+   "id": "mmwirho99ftri80",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Ankit",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Vinit",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-11-16",
+   "id": "mmwirho99rv0ef1",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Parthiv",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Ankit",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-11-17",
+   "id": "mmwk6mknxb53qwa",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sahil",
+    "Vinit"
+   ],
+   "teamB": [
+    "Ankit",
+    "Parthiv"
+   ]
+  },
+  {
+   "date": "2026-11-17",
+   "id": "mmwk6mknxmxa1wg",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Parthiv",
+    "Vinit"
+   ],
+   "teamB": [
+    "Sachin",
+    "Ankit"
+   ]
+  },
+  {
+   "date": "2026-11-17",
+   "id": "mmwk6mknxcn1nvj",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Sachin",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Vinit",
+    "Sahil"
+   ]
+  },
+  {
+   "date": "2026-11-17",
+   "id": "mmwk6mknxstcctj",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Tejas"
+   ],
+   "teamB": [
+    "Sahil",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-11-17",
+   "id": "mmwk6mknxc4rp23",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Tanmay",
+    "Sahil"
+   ],
+   "teamB": [
+    "Sachin",
+    "Tejas"
+   ]
+  },
+  {
+   "date": "2026-11-18",
+   "id": "mmwlmxlty6ngi6o",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Vinit",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Ankit",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-18",
+   "id": "mmwlmxlty85q4k8",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Ankit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Vinit",
+    "Tejas"
+   ]
+  },
+  {
+   "date": "2026-11-18",
+   "id": "mmwlmxltym9x714",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Rahul M",
+    "Akshay"
+   ],
+   "teamB": [
+    "Shetty",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-11-18",
+   "id": "mmwlmxltyh54pm5",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Ankit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Rahul M",
+    "Tejas"
+   ]
+  },
+  {
+   "date": "2026-11-18",
+   "id": "mmwlmxltyjg9124",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Akshay"
+   ],
+   "teamB": [
+    "Rahul M",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-11-18",
+   "id": "mmwlmxlty9ls0eh",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Sachin",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Rahul M",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-11-19",
+   "id": "mmwn4xn22axkrjg",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Sahil",
+    "Vinit"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Rahul M"
+   ]
+  },
+  {
+   "date": "2026-11-19",
+   "id": "mmwn4xn222q2g9l",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Rahul M",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-11-19",
+   "id": "mmwn4xn22gtnbgc",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Akshay",
+    "Rahul M"
+   ],
+   "teamB": [
+    "Sachin",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-11-19",
+   "id": "mmwn4xn22v3a92n",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Akshay",
+    "Sahil"
+   ],
+   "teamB": [
+    "Sachin",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-11-19",
+   "id": "mmwn4y5jd6ruzbr",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Akshay",
+    "Sahil"
+   ],
+   "teamB": [
+    "Sachin",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-11-20",
+   "id": "mmwohi38t6tu0oc",
+   "scoreA": 4,
+   "scoreB": 6,
+   "teamA": [
+    "Sachin",
+    "Sahil"
+   ],
+   "teamB": [
+    "Rahul M",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-20",
+   "id": "mmwohi38t588pb4",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Sahil",
+    "Rahul M"
+   ],
+   "teamB": [
+    "Sachin",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-20",
+   "id": "mmwohi38tr2m79k",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Sachin",
+    "Rahul M"
+   ],
+   "teamB": [
+    "Sahil",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-20",
+   "id": "mmwohi38tc7ast6",
+   "scoreA": 3,
+   "scoreB": 4,
+   "teamA": [
+    "Sachin",
+    "Sahil"
+   ],
+   "teamB": [
+    "Rahul M",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-20",
+   "id": "mmwohi38tszz2ar",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Sahil",
+    "Rahul M"
+   ],
+   "teamB": [
+    "Sachin",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "id": "mmwpxnktsax5r0v",
+   "scoreA": 2,
+   "scoreB": 4,
+   "teamA": [
+    "Puneet",
+    "Ankit"
+   ],
+   "teamB": [
+    "Sahil",
+    "Nilesh"
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "id": "mmwpxnktsr7afvy",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Nilesh",
+    "Rahul M"
+   ],
+   "teamB": [
+    "Sahil",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "id": "mmwpxnktsasoowj",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Ankit",
+    "Parthiv"
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "id": "mmwpxnktsn1hpbr",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Vinit",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Sahil",
+    "Nilesh"
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "id": "mmwpxnkts2wt49g",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Rahul M",
+    "Sahil"
+   ],
+   "teamB": [
+    "Ankit",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "id": "mmwpxnktsghgb9l",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Rahul M",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Ankit",
+    "Tejas"
+   ]
+  },
+  {
+   "date": "2026-11-22",
+   "id": "mmwrb8rr4szja2z",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-11-22",
+   "id": "mmwrb8rr4easdrd",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Puneet"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-11-22",
+   "id": "mmwrb8rr4xj9uc9",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Tejas"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-11-22",
+   "id": "mmwrb8rr44p77w8",
+   "scoreA": 6,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Tejas"
+   ]
+  },
+  {
+   "date": "2026-11-23",
+   "id": "mmwsumlpb26q5lp",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Ayaan"
+   ],
+   "teamB": [
+    "Rahul M",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-11-23",
+   "id": "mmwsumlpb4zgjsc",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Ayaan",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Rahul M",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-11-23",
+   "id": "mmwsumlpbpl812n",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Puneet"
+   ],
+   "teamB": [
+    "Akshay",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-11-23",
+   "id": "mmwsumlpbw302d8",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Ayaan",
+    "Sachin"
+   ],
+   "teamB": [
+    "Ankit",
+    "Tejas"
+   ]
+  },
+  {
+   "date": "2026-11-23",
+   "id": "mmwsumlpbhd49rp",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Rahul M",
+    "Puneet"
+   ],
+   "teamB": [
+    "Ankit",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-11-23",
+   "id": "mmwsumlpbbejqfj",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Sachin",
+    "Tejas"
+   ],
+   "teamB": [
+    "Rahul G",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-11-23",
+   "id": "mmwsumlpbv8gprk",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Rahul G",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Rahul M",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-11-24",
+   "id": "mmwu8cma6oca3g2",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Nilesh",
+    "Rahul M"
+   ],
+   "teamB": [
+    "Vinit",
+    "Tejas"
+   ]
+  },
+  {
+   "date": "2026-11-24",
+   "id": "mmwu8cma6f0klba",
+   "scoreA": 1,
+   "scoreB": 4,
+   "teamA": [
+    "Sachin",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Rahul M",
+    "Parthiv"
+   ]
+  },
+  {
+   "date": "2026-11-24",
+   "id": "mmwu8cma6k87e2h",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Rahul G",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Sachin",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-11-24",
+   "id": "mmwu8cma6joqd2n",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Rahul M"
+   ],
+   "teamB": [
+    "Ankit",
+    "Parthiv"
+   ]
+  },
+  {
+   "date": "2026-11-24",
+   "id": "mmwu8cma6trw76j",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ankit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Vinit",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-11-24",
+   "id": "mmwu8cma6s48ym9",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Nilesh",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Rahul G",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-11-25",
+   "id": "mmwvjlk7uz7f8rv",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Rahul M",
+    "Sachin"
+   ],
+   "teamB": [
+    "Ankit",
+    "Parthiv"
+   ]
+  },
+  {
+   "date": "2026-11-25",
+   "id": "mmwvjlu4pwmgs2h",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ankit",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Rahul M",
+    "Parthiv"
+   ]
+  },
+  {
+   "date": "2026-11-25",
+   "id": "mmwvlxi1cnmihs3",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Rahul M",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Ankit",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-11-25",
+   "id": "mmwvlxvlrn6w3ht",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Rahul M",
+    "Tejas"
+   ],
+   "teamB": [
+    "Sachin",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-11-25",
+   "id": "mmwvlypvfemiva1",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Sachin",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Ankit",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-11-25",
+   "id": "mmwvn8k1did41xk",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Tejas",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Rahul M",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-11-27",
+   "id": "mmwyouh87rmpm6x",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Ankit"
+   ],
+   "teamB": [
+    "Vinit",
+    "Parthiv"
+   ]
+  },
+  {
+   "date": "2026-11-27",
+   "id": "mmwyouh87pb03gf",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Vinit"
+   ],
+   "teamB": [
+    "Ankit",
+    "Parthiv"
+   ]
+  },
+  {
+   "date": "2026-11-27",
+   "id": "mmwyouh87wp6chv",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Ankit",
+    "Sahil"
+   ]
+  },
+  {
+   "date": "2026-11-27",
+   "id": "mmwyouh8791drnq",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Sachin",
+    "Ankit"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Sahil"
+   ]
+  },
+  {
+   "date": "2026-11-27",
+   "id": "mmwyouh87fuzui1",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Vinit",
+    "Sahil"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-11-28",
+   "id": "mmwzwr57dy0khpt",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Puneet",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Vinit",
+    "Akhil"
+   ]
+  },
+  {
+   "date": "2026-11-28",
+   "id": "mmwzwr57dvg4flo",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Parthiv",
+    "Ankit"
+   ],
+   "teamB": [
+    "Vinit",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-11-28",
+   "id": "mmwzwr57djl1wl8",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Puneet",
+    "Sachin"
+   ],
+   "teamB": [
+    "Vinit",
+    "Akhil"
+   ]
+  },
+  {
+   "date": "2026-11-28",
+   "id": "mmwzwr57dbxp37e",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Vinit",
+    "Akshay"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-11-28",
+   "id": "mmwzwv66t62ug54",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Vinit",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "id": "mmx1croy7yz98q2",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Nilesh",
+    "Sahil"
+   ],
+   "teamB": [
+    "Sachin",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "id": "mmx1croy7hphn6m",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Sachin",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Puneet",
+    "Sahil"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "id": "mmx1croy7dnmoa3",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Nilesh",
+    "Vinit"
+   ],
+   "teamB": [
+    "Sachin",
+    "Sahil"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "id": "mmx1croy75qrqp2",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Vinit",
+    "Puneet"
+   ],
+   "teamB": [
+    "Ankit",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "id": "mmx1croy71fga06",
+   "scoreA": 0,
+   "scoreB": 4,
+   "teamA": [
+    "Nilesh",
+    "Sahil"
+   ],
+   "teamB": [
+    "Ankit",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "id": "mmx1croy7oadtv0",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Nilesh",
+    "Ankit"
+   ],
+   "teamB": [
+    "Vinit",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "id": "mmx1croy7mno9rx",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Sachin",
+    "Sahil"
+   ],
+   "teamB": [
+    "Vinit",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "id": "mmx1croy77jjr3f",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-01",
+   "id": "mmx4bp1rinjfofu",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ankit",
+    "Akhil"
+   ],
+   "teamB": [
+    "Vinit",
+    "Sahil"
+   ]
+  },
+  {
+   "date": "2026-12-01",
+   "id": "mmx4bp1rie4o8hc",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ankit",
+    "Tejas"
+   ],
+   "teamB": [
+    "Sachin",
+    "Sahil"
+   ]
+  },
+  {
+   "date": "2026-12-01",
+   "id": "mmx4bp1riggoyzg",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ankit",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Vinit",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-01",
+   "id": "mmx4bp1rirky4tk",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Sachin",
+    "Tejas"
+   ],
+   "teamB": [
+    "Akshay",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-12-01",
+   "id": "mmx4bp1rioxog8k",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Tanmay",
+    "Sahil"
+   ],
+   "teamB": [
+    "Akshay",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-12-01",
+   "id": "mmx4bp1rixqp9g8",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Tanmay",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Akshay",
+    "Sahil"
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "id": "mmx5q7r4x48j8dh",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Rahul G",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Sachin",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "id": "mmx5q7r4xaxdodx",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Vinit",
+    "Nilesh"
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "id": "mmx5q7r4xwnv31r",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Parthiv",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Vinit",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "id": "mmx5q7r4xh338wq",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Sachin",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "id": "mmx5q7r4xad58d0",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Ankit",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "id": "mmx5q7r4x4d4ybq",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ankit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Vinit",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "id": "mmx5q7r4xyjgfu6",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Parthiv",
+    "Sachin"
+   ],
+   "teamB": [
+    "Vinit",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-12-03",
+   "id": "mmx735bi3ubq75z",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Vinit",
+    "Shetty"
+   ],
+   "teamB": [
+    "Ankit",
+    "Sahil"
+   ]
+  },
+  {
+   "date": "2026-12-03",
+   "id": "mmx735bi3xbsenx",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Vinit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Nilesh"
+   ]
+  },
+  {
+   "date": "2026-12-03",
+   "id": "mmx735bi3azxl2w",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Puneet"
+   ],
+   "teamB": [
+    "Sahil",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-12-03",
+   "id": "mmx735bi3ipikkw",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Vinit",
+    "Tejas"
+   ],
+   "teamB": [
+    "Ankit",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-12-03",
+   "id": "mmx735bi3lpomdy",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Nilesh",
+    "Sahil"
+   ],
+   "teamB": [
+    "Puneet",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-12-03",
+   "id": "mmx735bi3fqfu8x",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Tejas",
+    "Parthiv"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "id": "mmx8he4v5g3to2e",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Ankit",
+    "Sahil"
+   ],
+   "teamB": [
+    "Sachin",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "id": "mmx8he4v5wjp8ol",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Ankit",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "id": "mmx8he4v53nu4jn",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Shetty",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Ankit",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "id": "mmx8he4v5kta5mq",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Sachin",
+    "Tejas"
+   ],
+   "teamB": [
+    "Akshay",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "id": "mmx8he4v558hqn7",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Akshay",
+    "Sahil"
+   ],
+   "teamB": [
+    "Ankit",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "id": "mmx8he4v5in49bz",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Akshay",
+    "Sahil"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "id": "mmxa02ef1knoji7",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Sachin",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Puneet",
+    "Akhil"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "id": "mmxa02ef17vi2oh",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Sachin",
+    "Akhil"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "id": "mmxa02ef1d5q14o",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Parthiv",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Ankit",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "id": "mmxa02ef1s76ul9",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Sachin",
+    "Tejas"
+   ],
+   "teamB": [
+    "Rahul G",
+    "Akhil"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "id": "mmxa02ef134tq94",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Sachin",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Ankit",
+    "Nilesh"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "id": "mmxa02ef14on1xt",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ankit",
+    "Akhil"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Tejas"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "id": "mmxbb1zrn8sohvm",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Akhil"
+   ],
+   "teamB": [
+    "Ankit",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "id": "mmxbb1zrn50l19n",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Nilesh",
+    "Tejas"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "id": "mmxbb1zrnx4ow9v",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Akhil"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "id": "mmxbb1zrnczcmug",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Sachin",
+    "Akshay"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Tejas"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "id": "mmxbb1zrnz5iglm",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Puneet",
+    "Akhil"
+   ],
+   "teamB": [
+    "Akshay",
+    "Tejas"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "id": "mmxbb1zrn2w4pjz",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Parthiv",
+    "Sachin"
+   ],
+   "teamB": [
+    "Ankit",
+    "Nilesh"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "id": "mmxbdv0o04sxifn",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Parthiv",
+    "Sachin"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "id": "mmxe6u0m1i6f66i",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Nilesh",
+    "Ayaan"
+   ],
+   "teamB": [
+    "Sachin",
+    "Tejas"
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "id": "mmxe6u0m1uxsilx",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Nilesh",
+    "Sachin"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Tejas"
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "id": "mmxe6u0m1eqishz",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Tejas",
+    "Ayaan"
+   ],
+   "teamB": [
+    "Rahul G",
+    "Parthiv"
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "id": "mmxe6u0m196pkjc",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Akshay",
+    "Ayaan"
+   ],
+   "teamB": [
+    "Sachin",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "id": "mmxe7af5iz3pxrc",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Ayaan",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Sachin",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "id": "mmxfmn6mocor269",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Akshay"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Parthiv"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "id": "mmxfmn6mojh6sw8",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Nilesh",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Sachin",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "id": "mmxfmn6moktlgbq",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Nilesh",
+    "Puneet"
+   ],
+   "teamB": [
+    "Sachin",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "id": "mmxfmn6mobz1m60",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sachin",
+    "Puneet"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-10",
+   "id": "mmxh38vumz2q13y",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Vinit",
+    "Parthiv"
+   ]
+  },
+  {
+   "date": "2026-12-11",
+   "id": "mmxineafajzxo5s",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Nilesh",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Vinit",
+    "Akhil"
+   ]
+  },
+  {
+   "date": "2026-12-11",
+   "id": "mmxineafa5odr7v",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ankit",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Akhil"
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "id": "mmxld14ozxxj9xd",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Shetty",
+    "Vinit"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "id": "mmxld14ozc4tzhf",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Puneet"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "id": "mmxld14oz4ox0fi",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Shetty",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "id": "mmxld14oz1g4rpn",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Shetty",
+    "Vinit"
+   ],
+   "teamB": [
+    "Sachin",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "id": "mmxld14oz8xt2fo",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Vinit",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "id": "mmxld14ozovb462",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Shetty",
+    "Sachin"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "id": "mmxmq7q4o7f8j6g",
+   "scoreA": 7,
+   "scoreB": 6,
+   "teamA": [
+    "Vinit",
+    "Akshay"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "id": "mmxmq82m4cse29p",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Vinit",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Sachin",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-15",
+   "id": "mmxoe6qs5rdmoct",
+   "scoreA": 7,
+   "scoreB": 6,
+   "teamA": [
+    "Vinit",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Ankit",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-12-15",
+   "id": "mmxoe6qs5k6lom0",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Vinit",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Ankit",
+    "Tejas"
+   ]
+  },
+  {
+   "date": "2026-12-15",
+   "id": "mmxoe6qs5wmccco",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ankit",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Sachin",
+    "Tejas"
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "id": "mmxpl5ius75fkl0",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ankit",
+    "Sahil"
+   ],
+   "teamB": [
+    "Ayaan",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "id": "mmxpl5iusyf48tv",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Parthiv",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Sachin",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "id": "mmxpl5iusbdd3qj",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Ankit",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Ayaan",
+    "Sahil"
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "id": "mmxpl5iusypqyc6",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ayaan",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Tanmay",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "id": "mmxpl5iusx0dhit",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Sahil"
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "id": "mmxpmwrrv1hsb5v",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Sahil",
+    "Sachin"
+   ],
+   "teamB": [
+    "Rahul G",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "id": "mmxpmwrrvfsuyat",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Sahil",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Sachin",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-12-17",
+   "id": "mmxr1rne7d5ypbm",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Ankit",
+    "Sahil"
+   ],
+   "teamB": [
+    "Sachin",
+    "Nilesh"
+   ]
+  },
+  {
+   "date": "2026-12-17",
+   "id": "mmxr1rne73e4z68",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Nilesh",
+    "Sahil"
+   ],
+   "teamB": [
+    "Sachin",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-12-17",
+   "id": "mmxr1rne70qvqal",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Sachin",
+    "Sahil"
+   ],
+   "teamB": [
+    "Ankit",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-17",
+   "id": "mmxr1rne7qdijkt",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Sahil"
+   ],
+   "teamB": [
+    "Sachin",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-17",
+   "id": "mmxr1rne7q2tazg",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Sachin",
+    "Akshay"
+   ],
+   "teamB": [
+    "Sahil",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-12-18",
+   "id": "mmxsdvo1yoyxufm",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Ankit",
+    "Akhil"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Sahil"
+   ]
+  },
+  {
+   "date": "2026-12-18",
+   "id": "mmxsdvxmf0bkhb3",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Nilesh",
+    "Sachin"
+   ],
+   "teamB": [
+    "Ankit",
+    "Tanmay"
+   ],
+   "topRankCutoff": 9
+  },
+  {
+   "date": "2026-12-18",
+   "id": "mmxse4tllh9hbgg",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Sahil",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Sachin",
+    "Akhil"
+   ]
+  },
+  {
+   "date": "2026-12-18",
+   "id": "mmxsgi912zz1d1c",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Sachin",
+    "Sahil"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Tanmay"
+   ]
+  },
+  {
+   "date": "2026-12-18",
+   "id": "mmxsgkjuj4y3cd2",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Sachin",
+    "Tanmay"
+   ],
+   "teamB": [
+    "Ankit",
+    "Nilesh"
+   ]
+  },
+  {
+   "date": "2026-12-18",
+   "id": "mmxshyfzbzxs5kx",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Sachin",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Tanmay",
+    "Sahil"
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "id": "mmxtzsagl4azfam",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Vinit",
+    "Puneet"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "id": "mmxtzsagll5jatf",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Parthiv",
+    "Puneet"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Vinit"
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "id": "mmxtzsaglq2d8x1",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Vinit",
+    "Shetty"
+   ],
+   "teamB": [
+    "Ankit",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "id": "mmxtzsaglx22llz",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Ankit",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "id": "mmxtzsaglmb1h6e",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Ankit",
+    "Vinit"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Parthiv"
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "id": "mmxtzsaglgmq6u2",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ankit",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Vinit"
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "id": "mmxtztryy92f6uu",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Ankit",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Shetty"
+   ],
+   "topRankCutoff": 9
+  },
+  {
+   "date": "2026-12-20",
+   "id": "mmxvxwfv4qd8ml1",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Nilesh",
+    "Parthiv"
+   ],
+   "teamB": [
+    "Sachin",
+    "Puneet"
+   ],
+   "topRankCutoff": 9
+  },
+  {
+   "date": "2026-12-20",
+   "id": "mmxvxwfv5ff4wqv",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Ankit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Vinit",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-12-20",
+   "id": "mmxvxwfv5hcekqm",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Akshay"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Parthiv"
+   ],
+   "topRankCutoff": 9
+  },
+  {
+   "date": "2026-12-20",
+   "id": "mmxvxwfv5n4vb2z",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Vinit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Ankit",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-20",
+   "id": "mmxvxwfv5r4b9tt",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Ankit",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Sachin",
+    "Akshay"
+   ],
+   "topRankCutoff": 9
+  },
+  {
+   "date": "2026-12-22",
+   "id": "mmxyaqpso81ljnx",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Ankit",
+    "Akshay"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "id": "mmxyaqpsobzf7tv",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Vinit",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Sachin"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "id": "mmxyaqpsod0mfyj",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Vinit",
+    "Sachin"
+   ],
+   "teamB": [
+    "Ankit",
+    "Parthiv"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "id": "mmxyaqpso24pfza",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Sachin",
+    "Akshay"
+   ],
+   "teamB": [
+    "Ankit",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "id": "mmxyaqpsos4kzhe",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ankit",
+    "Akshay"
+   ],
+   "teamB": [
+    "Sachin",
+    "Rahul G"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "id": "mmxznco4clilyu5",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ankit",
+    "Akshay"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Sahil"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "id": "mmxznco4dnoc8bu",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ankit",
+    "Shetty"
+   ],
+   "teamB": [
+    "Sachin",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "id": "mmxznco4d1cxpt1",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Ankit",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Sachin",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "id": "mmxznco4d8bz0lp",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Sachin",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Ankit",
+    "Sahil"
+   ],
+   "topRankCutoff": 9
+  },
+  {
+   "date": "2026-12-24",
+   "id": "mmy11djg2hwhwkk",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Ankit",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Parthiv",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-12-24",
+   "id": "mmy11djg2p03r5l",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Parthiv",
+    "Rahul G"
+   ],
+   "teamB": [
+    "Ankit",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-12-25",
+   "id": "mmy2i3et5ggkudx",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Nilesh",
+    "Shetty"
+   ],
+   "teamB": [
+    "Ankit",
+    "Puneet"
+   ]
+  },
+  {
+   "date": "2026-12-25",
+   "id": "mmy2i3et5al9ee1",
+   "scoreA": 4,
+   "scoreB": 3,
+   "teamA": [
+    "Nilesh",
+    "Puneet"
+   ],
+   "teamB": [
+    "Ankit",
+    "Shetty"
+   ]
+  },
+  {
+   "date": "2026-12-25",
+   "id": "mmy2i3et5sm2ntr",
+   "scoreA": 4,
+   "scoreB": 0,
+   "teamA": [
+    "Ankit",
+    "Puneet"
+   ],
+   "teamB": [
+    "Nilesh",
+    "Akshay"
+   ]
+  },
+  {
+   "date": "2026-12-25",
+   "id": "mmy2i3et5xh5g4t",
+   "scoreA": 4,
+   "scoreB": 2,
+   "teamA": [
+    "Ankit",
+    "Nilesh"
+   ],
+   "teamB": [
+    "Sachin",
+    "Parthiv"
+   ]
+  },
+  {
+   "date": "2026-12-25",
+   "id": "mmy2i3et5bv442y",
+   "scoreA": 4,
+   "scoreB": 1,
+   "teamA": [
+    "Rahul G",
+    "Puneet"
+   ],
+   "teamB": [
+    "Akshay",
+    "Shetty"
+   ]
   }
  ],
- "nextPlayerId": 26,
+ "nextPlayerId": 27,
  "playerAliasMap": {
   "1": [
    "Akh",
@@ -9680,17 +13578,20 @@
   "4": [
    "Nil",
    "Ni",
-   "NM"
+   "NM",
+   "NiMha"
   ],
   "5": [
    "Par",
    "Pa",
-   "PM"
+   "PM",
+   "PaMo"
   ],
   "6": [
    "Pun",
    "Pu",
-   "PK"
+   "PK",
+   "PuKa"
   ],
   "7": [
    "RaG",
@@ -9715,7 +13616,8 @@
   "12": [
    "Vin",
    "Capt",
-   "VP"
+   "VP",
+   "ViPa"
   ],
   "16": [
    "AT",
@@ -9746,7 +13648,12 @@
   ],
   "25": [
    "Aya",
-   "AM"
+   "AM",
+   "Ayn"
+  ],
+  "26": [
+   "Sah",
+   "SM"
   ]
  },
  "players": {
@@ -9874,6 +13781,12 @@
    "id": 25,
    "isGuest": false,
    "name": "Ayaan"
+  },
+  "26": {
+   "email": "",
+   "id": 26,
+   "isGuest": false,
+   "name": "Sahil"
   }
  },
  "seasons": [
